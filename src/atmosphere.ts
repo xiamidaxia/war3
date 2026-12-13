@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Visibility, blur, SIDE, type Sight } from './visibility'
+import { Visibility, blur, type Sight } from './visibility'
 import type { Art } from './art'
 import type { Point } from './data'
 
@@ -20,16 +20,17 @@ export class Atmosphere {
     const w = art.world,
       f = w.fog
     this.vision = new Visibility(w)
-    this.mini.width = this.mini.height = SIDE
-    const make = (data: Uint8Array, n: number) => {
-      const t = new T.DataTexture(data, n, n, T.RedFormat)
+    this.mini.width = this.vision.width
+    this.mini.height = this.vision.height
+    const make = (data: Uint8Array, width: number) => {
+      const t = new T.DataTexture(data, width, data.length / width, T.RedFormat)
       t.magFilter = t.minFilter = T.LinearFilter
       t.needsUpdate = true
       return t
     }
-    this.legacyShadow = make(w.shadow.slice(), 512)
+    this.legacyShadow = make(w.shadow.slice(), w.cols * 4)
     this.zRange = new T.Vector2(w.zFog.Start[0] / 128, w.zFog.End[0] / 128)
-    this.sight = make(this.vision.mask.slice(), SIDE)
+    this.sight = make(this.vision.mask.slice(), this.vision.width)
     const argb = (a: number[]) => new T.Vector4(a[1], a[2], a[3], a[0]).divideScalar(255)
     const night = (name: string) => {
       const l = art.model(name).lights[0],
@@ -41,6 +42,7 @@ export class Atmosphere {
     this.terrainNight = night('DNCTerrain')
     this.unitNight = night('DNCUnit')
     this.params = {
+      worldSize: { value: new T.Vector2(w.cols, w.rows) },
       shadowField: { value: this.legacyShadow },
       visionField: { value: this.sight },
       fogTerrain: { value: argb(f.FoggedTerrain) },
@@ -55,6 +57,7 @@ export class Atmosphere {
   shadows(removed: Set<string>, extra: (Point & { id: string })[]) {
     const art = this.art,
       w = art.world,
+      stride = w.cols * 4,
       field = w.shadow.slice()
     const stamps = new Map<string, ImageData>()
     for (const o of [...w.objects, ...w.units, ...extra]) {
@@ -69,12 +72,12 @@ export class Atmosphere {
         oy = Math.floor(o.y * 4 - height / 2)
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
-          const k = (oy + height - y - 1) * 512 + ox + x
-          if (ox + x >= 0 && ox + x < 512 && k >= 0 && k < field.length)
+          const k = (oy + height - y - 1) * stride + ox + x
+          if (ox + x >= 0 && ox + x < stride && k >= 0 && k < field.length)
             field[k] = Math.max(field[k], data[(y * width + x) * 4 + 3])
         }
     }
-    this.legacyShadow.image.data!.set(blur(blur(field, 512, 1), 512, 1))
+    this.legacyShadow.image.data!.set(blur(blur(field, stride, 1), stride, 1))
     this.legacyShadow.needsUpdate = true
   }
   update(focus: Point, overview: boolean, practice: boolean, distance: number) {
@@ -90,15 +93,16 @@ export class Atmosphere {
     }
     haze.value.copy(this.zRange).multiplyScalar(overview ? 100 : Math.max(1, distance / 17))
     if (!this.vision.update(mode, this.observers ?? [this.anchor || focus], night ? 10.5 : 12)) return false
-    const bytes = blur(blur(this.vision.mask, SIDE, 2), SIDE, 1)
+    const { width, height } = this.vision
+    const bytes = blur(blur(this.vision.mask, width, 2), width, 1)
     this.sight.image.data!.set(bytes)
     this.sight.needsUpdate = true
     const c = this.mini.getContext('2d')!,
-      img = c.createImageData(SIDE, SIDE)
+      img = c.createImageData(width, height)
     for (let i = 0; i < bytes.length; i++) {
-      const x = i % SIDE,
-        y = 255 - (i >> 8)
-      img.data[(y * SIDE + x) * 4 + 3] = 255 - bytes[i]
+      const x = i % width,
+        y = height - 1 - Math.floor(i / width)
+      img.data[(y * width + x) * 4 + 3] = 255 - bytes[i]
     }
     c.putImageData(img, 0, 0)
     return true
@@ -110,7 +114,7 @@ export class Atmosphere {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.params)
       shader.vertexShader =
-        'varying vec2 mapCoord;\n' +
+        'uniform vec2 worldSize; varying vec2 mapCoord;\n' +
         shader.vertexShader.replace(
           '#include <project_vertex>',
           `
@@ -119,7 +123,7 @@ export class Atmosphere {
         #ifdef USE_INSTANCING
           mapPosition=instanceMatrix*mapPosition;
         #endif
-        mapCoord=(modelMatrix*mapPosition).xy/128.;
+        mapCoord=(modelMatrix*mapPosition).xy/worldSize;
       `,
         )
       shader.fragmentShader =

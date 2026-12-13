@@ -1,4 +1,6 @@
 import './style.css'
+import { minimap } from './minimap'
+import { setupMapMenu } from './mapMenu'
 import * as T from 'three'
 import { Actor } from './art'
 import { clamp, dist, names, type Point } from './data'
@@ -64,12 +66,26 @@ type Selection = Building | Site | Unit
 type Action = { id: string; slot: number; key: string; run: () => void }
 
 async function main() {
+  const query = new URLSearchParams(location.search)
+  const currentMode = query.get('mode')
+  const maps = await window.island.maps()
+  const viewer = currentMode === 'map' || currentMode === 'practice'
+  const entry = maps.find((m) => m.id === (viewer ? query.get('map') : 'tr'))
+  if (entry) el('loading').textContent = '正在读取' + entry.title + '…'
   const w = await window.island.load()
-  const currentMode = new URLSearchParams(location.search).get('mode')
+  document.title = w.title + ' · ' + (currentMode === 'practice' ? '建造练习' : '地图查看器')
   if (currentMode === 'battle' || currentMode === 'preview') return (await import('./battle')).startBattle(w,world,currentMode === 'preview')
   if (currentMode === 'editor') return (await import('./editor')).startEditor(w,world)
   el('battle').onclick=()=>window.island.openMode('battle')
   el('editor').onclick=()=>window.island.openMode('editor')
+  setupMapMenu(maps, w.mapId)
+  el('homeMap').textContent = el('mapHeading').textContent = w.title
+  if (w.mapId !== 'tr') {
+    el('shore').textContent = '中央'
+    el('shore').title = '返回地图中央（空格）'
+    el('battle').title = '海龟岛 · 西岸遭遇战'
+    el('editor').title = '编辑海龟岛场景'
+  }
   const game = new Game(w)
   game.rate = 4
   const practice = currentMode === 'practice'
@@ -198,14 +214,17 @@ async function main() {
   const day = () => {
     v.air.night = !v.air.night
   }
-  el('shore').onclick = () => v.shore()
+  el('shore').onclick = () => v.resetCamera()
   el('help').onclick = pause
   el('all').onclick = overview
   el('day').onclick = day
   el('fog').onclick = fog
-  el('locations')
-    .querySelectorAll('button')
-    .forEach((btn, i) => (btn.onclick = () => jump(w.starts[i])))
+  w.starts.forEach((point, i) => {
+    const button = document.createElement('button')
+    button.textContent = String(i + 1)
+    button.onclick = () => jump(point)
+    el('locations').append(button)
+  })
   el('home').onclick = () => v.home()
   el('idle').onclick = nextIdle
   el('menu').onclick = el('resume').onclick = pause
@@ -395,8 +414,8 @@ async function main() {
     const pic = el('static') as HTMLImageElement
     pic.hidden = !el('face').hidden
     if (!pic.hidden)
-      pic.src = image(first.id === 'LTlt' ? 'Lumber' : first.id === 'ngol' ? 'Goldmine' : first.id)
-    setText(el('name'), names[first.id] + (selected.length > 1 ? ' × ' + selected.length : ''))
+      pic.src = image(first.spec.treeTexture ? 'Lumber' : first.id === 'ngol' ? 'Goldmine' : first.id)
+    setText(el('name'), (first.spec.treeTexture ? '树木' : names[first.id]) + (selected.length > 1 ? ' × ' + selected.length : ''))
     const q = el('queue')
     q.replaceChildren()
     if (b)
@@ -461,13 +480,14 @@ async function main() {
 
   const ctx = mini.getContext('2d')!,
     mm = art.canvas('minimap')
-  const mp = (p: Point) => ({ x: ((p.x - 12) / 104) * 420, y: ((115 - p.y) / 104) * 420 })
+  const radar = minimap(w, mini.width)
+  const mp = radar.project
   const miniPoint = (e: MouseEvent) => {
     const r = mini.getBoundingClientRect()
-    return {
-      x: 12 + ((e.clientX - r.left) / r.width) * 104,
-      y: 115 - ((e.clientY - r.top) / r.height) * 104,
-    }
+    return radar.unproject({
+      x: ((e.clientX - r.left) / r.width) * mini.width,
+      y: ((e.clientY - r.top) / r.height) * mini.height,
+    })
   }
   const bars = new Map<Building, HTMLElement>()
   function hud() {
@@ -475,7 +495,7 @@ async function main() {
       setText(el('day'), v.air.night ? '夜晚' : '白天')
       setText(el('all'), v.overview ? '近景' : '全图')
       el('all').classList.toggle('on', v.overview)
-      el('shore').classList.toggle('on', !v.overview && dist(v.focus, { x: 37.15, y: 71.2 }) < 0.5)
+      el('shore').classList.toggle('on', !v.overview && dist(v.focus, v.initialFocus) < 0.5)
       setText(
         el('fog'),
         v.overview || v.air.mode === 'clear'
@@ -496,10 +516,10 @@ async function main() {
     }
     ctx.drawImage(mm, 0, 0, 420, 420)
     if (!practice) {
-      ctx.drawImage(v.air.mini, 24, 26, 208, 208, 0, 0, 420, 420)
+      radar.fog(ctx, v.air.mini)
       for (const [i, pos] of w.starts.entries()) {
         const p = mp(pos)
-        ctx.fillStyle = ['#f63e39', '#408dff', '#0dffe9', '#c054ff'][i]
+        ctx.fillStyle = ['#f63e39', '#408dff', '#0dffe9', '#c054ff', '#fff037', '#ff9328'][i]
         ctx.fillRect(p.x - 6, p.y - 6, 12, 12)
       }
     }
@@ -702,6 +722,7 @@ async function main() {
     }
   }
   window.onkeydown = (e) => {
+    if (el('mapList').matches(':popover-open')) return
     if (e.key === 'F10') {
       e.preventDefault()
       if (!e.repeat) pause()
@@ -731,12 +752,13 @@ async function main() {
       }
       if (e.code === 'Space') {
         e.preventDefault()
-        v.shore()
+        v.resetCamera()
       }
       if (e.code === 'KeyD') day()
       if (e.code === 'KeyF') fog()
       if (e.code === 'KeyM') overview()
-      if (/^[1-4]$/.test(e.key)) jump(w.starts[Number(e.key) - 1])
+      const start = w.starts[Number(e.key) - 1]
+      if (start) jump(start)
       return
     }
     if (e.code === 'Space') {
@@ -820,9 +842,16 @@ async function main() {
   document.querySelector('main')!.hidden = false
   frame(performance.now())
 }
-main().catch((err) => {
+main().catch(async (err) => {
   console.error(err.stack)
   const box = el('loading') || document.body.appendChild(document.createElement('div'))
   box.id = 'loading'
   box.innerText = '加载失败，请检查 Warcraft III (Legacy) 安装目录。\n' + String(err)
+  const choices = await window.island.maps()
+  for (const map of choices) {
+    const btn = document.createElement('button')
+    btn.textContent = map.title
+    btn.onclick = () => window.island.openMode('map', map.id)
+    box.append(btn)
+  }
 })

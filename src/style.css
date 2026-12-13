@@ -402,13 +402,73 @@ h1 {
   left: 16px;
   padding: 0 9px;
 }
-#atlas strong {
+#atlas #mapPicker {
   font:
     bold 20px 'Songti SC',
     serif;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.05em;
   color: var(--gold);
-  padding: 0 8px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+#mapPicker::after {
+  display: inline-block;
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-4px) rotate(45deg);
+  margin-left: 12px;
+}
+#mapList {
+  position: fixed;
+  inset: 65px auto auto 16px;
+  margin: 0;
+  padding: 6px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  background-color: #101820;
+  color: #ffefce;
+  font-size: 15px;
+  scrollbar-width: thin;
+}
+#atlas #mapList button {
+  display: grid;
+  grid-template-columns: 70px 142px 166px 42px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  align-items: center;
+}
+#mapList button span:first-child {
+  color: var(--gold);
+  font: 600 14px Georgia, serif;
+}
+#mapList button span:nth-child(3),
+#mapList button span:last-child {
+  color: #c5bdac;
+  font-size: 13px;
+}
+#mapList button span:last-child {
+  text-align: right;
+}
+#mapList button[aria-current] {
+  background: #b7903f36;
+  color: var(--gold);
+  box-shadow: inset 2px 0 #e4b965;
+}
+#mapList button:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: -1px;
+}
+#loading button {
+  margin: 10px;
+  text-decoration: underline;
+}
+#loading button:first-of-type {
+  display: block;
+  margin: 18px auto 0;
 }
 #atlas i {
   height: 18px;
@@ -476,5 +536,24 @@ body.clean #world:not(:active) {
   }
   #atlas {
     gap: 4px;
+  }
+}
+
+@media (max-width: 1080px) {
+  #atlas {
+    gap: 2px;
+    font-size: 14px;
+    padding: 0 5px;
+  }
+  #atlas > button,
+  #locations button {
+    padding: 5px 6px;
+  }
+  #atlas #mapPicker {
+    font-size: 17px;
+    padding: 3px 6px;
+  }
+  #locations {
+    padding: 0 8px;
   }
 }

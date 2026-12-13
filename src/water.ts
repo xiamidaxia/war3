@@ -5,7 +5,8 @@ import type { Atmosphere } from './atmosphere'
 
 // Intersect the ground with the local water surface, using each corner's signed depth.
 export function water(scene: T.Object3D, art: Art, air: Atmosphere) {
-  const w = art.world, stride = w.cols + 1
+  const w = art.world,
+    stride = w.cols + 1
   const frames = w.waterFrames.map((key) => art.texture(key))
   const pos: number[] = [],
     uv: number[] = [],
@@ -60,7 +61,9 @@ export function water(scene: T.Object3D, art: Art, air: Atmosphere) {
       const i = y * stride + x,
         ids = [i, i + 1, i + stride, i + stride + 1]
       if (!ids.some((k) => w.wet[k]) || ids.every((k) => w.height[k] > w.waterHeights[k])) continue
-      const points = ids.map((k, n) => new T.Vector3(x + (n % 2), y + (n >> 1), w.height[k] - w.waterHeights[k]))
+      const points = ids.map(
+        (k, n) => new T.Vector3(x + (n % 2), y + (n >> 1), w.height[k] - w.waterHeights[k]),
+      )
       for (const n of [0, 1, 2, 2, 1, 3]) {
         const p = points[n],
           depth = -p.z * 128

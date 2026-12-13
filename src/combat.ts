@@ -8,7 +8,7 @@ export type Unit=Walker & {
   hp:number; max:number; mana:number; pool:number; skills:Record<Key,number>
   order:Order; target?:Unit; path:Point[]; goal?:Point; pace:number
   depart:number; repath:number; stuck:number; checkpoint:Point; checkAt:number
-  next:number; stun:number; ability?:Key; pending?: {victim:Unit;key?:Key;at:number}
+  next:number; stun:number; guardAt:number; ability?:Key; pending?: {victim:Unit;key?:Key;at:number}
   pose:string; since:number; chasing:boolean
 }
 export type Effect={kind:'hit'|'heal'|'q'|'w'|'e'|'missile';from:Point;to:Unit;start:number;duration:number;value:number}
@@ -22,6 +22,7 @@ for(const team of [1,0]){
 }
 
 export class Combat {
+  inSight=(_unit:Unit)=>true
   nav:Navigation
   units:Unit[]=[]
   events:Effect[]=[]
@@ -39,7 +40,7 @@ export class Combat {
       const max=hero?620:spec.hp,pool=hero?400:s.mana,speed=spec.speed/128
       this.units.push({...entry,...p,hero,max,hp:max,mana:pool,pool,speed,pace:speed,stats:s,
         rank:s.rank,radius:s.radius,skills:{q:0,w:0,e:0},origin:p,order:'idle',path:[],
-        next:0,stun:0,depart:0,repath:0,stuck:0,checkpoint:p,checkAt:0,pose:'Stand',since:0,chasing:false})
+        next:0,stun:0,guardAt:0,depart:0,repath:0,stuck:0,checkpoint:p,checkAt:0,pose:'Stand',since:0,chasing:false})
     }
     this.contested=new Set(this.units.map(u=>u.team)).size>1
   }
@@ -67,13 +68,18 @@ export class Combat {
     return true
   }
   focus(list:Unit[],target:Unit){
-    if(!target.hp)return
-    const members=list.filter(u=>u.hp>0&&u.team!==target.team)
+    if(!target.hp)return false
+    const members=list.filter(u=>u.hp>0&&u.team!==target.team&&this.reachable(u,target))
+    if(!members.length)return false
     const plan=this.nav.plan(members,target)
     for(const u of members){
       this.reset(u,'focus');u.target=target
       u.path=plan?.paths.get(u)??[];u.chasing=!!u.path.length;u.repath=this.clock+.55
     }
+    return true
+  }
+  private reachable(u:Unit,t:Unit){
+    return this.nav.connected(u,t)||!!u.stats.missile&&dist(u,t)<=u.stats.range+t.radius
   }
   available(u:Unit,key:Key){
     if(!u.hero||!u.hp)return '需要选中英雄'
@@ -87,6 +93,7 @@ export class Combat {
     if(reason)return reason
     if(key==='e')target=u
     if(!target?.hp || (u.team===target.team)!==(key!=='q'))return key==='q'?'请选择敌方单位':'请选择友方单位'
+    if(dist(u,target)>this.world.spells[key].range+target.radius&&!this.nav.connected(u,target))return '目标不在射程内，且没有可达路径'
     this.reset(u,'cast');u.ability=key;u.target=target
     return ''
   }
@@ -95,6 +102,7 @@ export class Combat {
   }
   private hit(u:Unit,value:number){
     if(u.hp<=0)return
+    if(value>0)u.guardAt=0
     if(value<0)value=Math.max(value,u.hp-u.max)
     u.hp=Math.max(0,u.hp-value)
     if(value)this.effect(value<0?'heal':'hit',u,u,.84,Math.abs(value))
@@ -186,17 +194,22 @@ export class Combat {
       if(!this.travel(u,list))this.reset(u,'idle')
       return
     }
-    if(u.target && !u.target.hp){
+    if(u.target && (!u.target.hp||u.team===1&&!this.inSight(u.target))){
       u.target=undefined
       if(u.order==='focus'||u.order==='cast')this.reset(u,'idle')
     }
-    if(u.team===0&&dist(u,u.origin)>10){
-      this.reset(u,'return');u.path=this.nav.route(u,u.origin)??[];return
+    if(u.team===0){
+      const home=dist(u,u.origin),guard=this.world.guard
+      if(home<=guard.start)u.guardAt=0
+      else if(!u.guardAt)u.guardAt=now+guard.timeout
+      if(home>guard.max||u.guardAt&&now>=u.guardAt){
+        this.reset(u,'return');u.guardAt=0;u.path=this.nav.route(u,u.origin)??[];return
+      }
     }
     if(u.order==='hold'||u.order==='idle'||u.order==='attackMove'){
       const range=u.order==='hold'?s.range:s.acquire
       if(u.target&&dist(u,u.target)>range+u.target.radius+(u.order==='hold'?0:1.3))u.target=undefined
-      if(!u.target)u.target=list.filter(t=>t.hp&&t.team!==u.team&&dist(u,t)<=range+t.radius)
+      if(!u.target)u.target=list.filter(t=>t.hp&&t.team!==u.team&&dist(u,t)<=range+t.radius&&(!u.team||this.inSight(t))&&this.reachable(u,t))
         .sort((a,b)=>dist(a,u)-dist(b,u))[0]
     }
     const t=u.target

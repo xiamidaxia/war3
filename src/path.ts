@@ -20,7 +20,10 @@ export class Grid {
   private seen: Int32Array
   private stamp = 0
 
-  constructor(source: Uint8Array, readonly width = Math.sqrt(source.length)) {
+  constructor(
+    source: Uint8Array,
+    readonly width = Math.sqrt(source.length),
+  ) {
     const length = source.length
     this.height = length / width
     if (!Number.isInteger(width) || !Number.isInteger(this.height)) throw Error('无效的寻路网格')
@@ -36,15 +39,18 @@ export class Grid {
   }
 
   footprint(pos: Point & { angle?: number }, s: Spec, delta = 0) {
-    const cols = s.size, rows = s.maskRows ?? cols
+    const cols = s.size,
+      rows = s.maskRows ?? cols
     // Doodad masks are stored facing south. Rotate rectangular footprints with their model.
-    const turn = pos.angle === undefined ? 0 : (Math.round(pos.angle * 2 / Math.PI) + 5) % 4
-    const width = turn % 2 ? rows : cols, height = turn % 2 ? cols : rows
+    const turn = pos.angle === undefined ? 0 : (Math.round((pos.angle * 2) / Math.PI) + 5) % 4
+    const width = turn % 2 ? rows : cols,
+      height = turn % 2 ? cols : rows
     const x = Math.round(pos.x * 4 - width / 2),
       y = Math.round(pos.y * 4 - height / 2)
     if (x < 0 || y < 0 || x + width > this.width || y + height > this.height) return false
     for (let j = 0; j < s.mask.length; j++) {
-      const a = j % cols, b = Math.floor(j / cols)
+      const a = j % cols,
+        b = Math.floor(j / cols)
       const dx = turn === 1 ? rows - 1 - b : turn === 2 ? cols - 1 - a : turn === 3 ? b : a
       const dy = turn === 1 ? a : turn === 2 ? rows - 1 - b : turn === 3 ? cols - 1 - a : b
       const i = x + dx + (y + dy) * this.width
@@ -77,7 +83,8 @@ export class Grid {
 
   // A* to any walkable cell within contact distance. Diagonals cannot cut corners.
   route(from: Point, to: Point, reach = 0): Point[] | null {
-    const N = this.width, length = this.walk.length
+    const N = this.width,
+      length = this.walk.length
     const start = cell(from, N),
       tx = Math.floor(to.x * 4),
       ty = Math.floor(to.y * 4)

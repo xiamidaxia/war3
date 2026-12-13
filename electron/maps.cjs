@@ -25,8 +25,8 @@ const pool = [
 
 function findMap(key) {
   if (typeof key !== 'string') return
-  const id = key.toLowerCase().replaceAll(' ', '')
-  if (id === 'losttemp') return pool[0]
+  const name = key.toLowerCase().replaceAll(' ', '')
+  const id = name === 'losttemp' ? 'lt' : name
   return pool.find((map) => map.id === id || map.name.toLowerCase() === id)
 }
 

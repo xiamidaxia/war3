@@ -23,7 +23,7 @@
 #ordersBox img {width:var(--unit);border:1px solid #8a7755;margin-bottom:5px}
 #ordersBox .active img {outline:2px solid #ffdf7a}
 #ordersBox .dim img {filter:brightness(.44) saturate(.4)}
-#ordersBox kbd {position:absolute;top:2px;left:2px;font:bold 13px Georgia;padding:1px 3px;background:#070904cc}
+#ordersBox kbd {position:absolute;right:auto;bottom:auto;top:2px;left:2px;font:bold 13px Georgia;padding:1px 3px;background:#070904cc}
 #ordersBox b {position:absolute;top:25%;left:40%;font-size:18px;color:white;text-shadow:0 1px 3px black}
 #abilityTip {position:absolute;bottom:calc(2 * var(--unit) + 28px);right:16px;padding:12px 18px;line-height:1.7;font-size:14px;pointer-events:none}
 #abilityTip strong,#result strong {color:var(--gold)}

@@ -55,8 +55,12 @@ function loadWorld(extra = false, mapId = 'tr') {
   }
   const env = part('w3e'),
     pathing = part('wpm'),
-    // bDNR is a dropped item, not a unit with a UnitUI entry.
-    units = part('unitsdoo', 'war3mapUnits.doo').units.filter((o) => o.id !== 'bDNR')
+    units = part('unitsdoo', 'war3mapUnits.doo').units
+  // Use the first configured building for random placements so the preview stays stable.
+  for (const unit of units) {
+    if (unit.id === 'bDNR' && unit.randomFlag === 2)
+      unit.id = unit.randomUnitTables.find((entry) => entry.chance > 0)?.id ?? unit.id
+  }
   const doodads = part('doo').doodads
   const [stride, lines] = env.mapSize, cols = stride - 1, rows = lines - 1
   const [left, east, bottom, north] = info.cameraBoundsComplements
@@ -213,11 +217,16 @@ function loadWorld(extra = false, mapId = 'tr') {
         ...footprint(data[id].pathTex),
       }
     }
-    const fighters = {}, spells = {}
+    const smoothWeights = extra ? text('UI/WorldEditData.txt')
+      .match(/^SmoothBrushWeightsNormal=(.+)/mi)[1].split(',').map(Number) : []
+    const fighters = {}, spells = {}, guard = {}
     if (extra) {
       const weapons = table('Units/UnitWeapons'), abilities = table('Units/AbilityData')
       const rules = text('Units/MiscGame.txt')
       const rule = k => rules.match(new RegExp('^'+k+'=(.*)','im'))[1].split(',').map(Number)
+      guard.start = rule('GuardDistance')[0] / 128
+      guard.max = rule('MaxGuardDistance')[0] / 128
+      guard.timeout = rule('GuardReturnTime')[0]
       for (const id of roster) {
         const b = balance[id], a = weapons[id]
         fighters[id] = {
@@ -328,7 +337,7 @@ function loadWorld(extra = false, mapId = 'tr') {
     addModel('portrait', ui.hpea.file + '_Portrait')
     textures.minimap = m.get('war3mapMap.blp').arrayBuffer()
     return {
-      fighters, spells,
+      fighters, spells, smoothWeights, guard,
       mapId: map.id, title: map.title, cols, rows, bounds,
       name: m.name,
       models,

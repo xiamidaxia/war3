@@ -16,15 +16,33 @@ function offset(p:Point,d:Point,front:number,side:number){
 
 export class Navigation {
   raw: Grid
+  private regions=new Int32Array(512**2)
   // The largest member of the current roster has a 32-unit radius, one path cell.
   lane = new Grid(new Uint8Array(512**2))
   constructor(w:World){
+    if(w.cols!==128||w.rows!==128)throw Error('对战只支持 128 × 128 的场景')
     const raw=this.raw=new Grid(w.grid)
     for(const p of [...w.objects,...w.units]) raw.footprint(p,w.specs[p.id],1)
     for(let i=0;i<raw.walk.length;i++){
       if(i%512<1 || i%512===511 || i<512 || i>=511*512) this.lane.walk[i]=1
       else if(raw.walk[i]) for(const row of [-512,0,512])this.lane.walk.fill(1,i+row-1,i+row+2)
     }
+    // Without corner cutting, diagonal steps never connect two otherwise
+    // disconnected regions. Label once to reject unreachable targets cheaply.
+    const queue=new Int32Array(raw.walk.length)
+    for(let i=0;i<raw.walk.length;i++){
+      if(this.lane.walk[i] || this.regions[i])continue
+      this.regions[i]=i;queue[0]=i
+      let end=1
+      for(let k=0;k<end;k++){
+        const p=queue[k]
+        for(const j of [p-1,p+1,p-512,p+512])
+          if(!this.regions[j]&&!this.lane.walk[j]){queue[end++]=j;this.regions[j]=i}
+      }
+    }
+  }
+  connected(a:Point,b:Point){
+    return this.free(a)&&this.free(b)&&this.regions[cell(a)]===this.regions[cell(b)]
   }
   free(p:Point){
     return p.x>=0 && p.y>=0 && p.x<128 && p.y<128 && !this.lane.walk[cell(p)]
@@ -48,7 +66,7 @@ export class Navigation {
   }
   route(a:Point,b:Point):Point[]|null{
     if(this.clear(a,b))return [pos(b)]
-    if(!this.free(b))return null
+    if(!this.connected(a,b))return null
     const steps=this.lane.route(a,b)
     if(!steps)return null
     const result:Point[]=[]
@@ -60,11 +78,11 @@ export class Navigation {
     result.push(pos(b))
     return result
   }
-  nearest(p:Point,occupied:(Point & {radius:number})[]=[],radius=.25,limit=16) {
+  nearest(p:Point,occupied:(Point & {radius:number})[]=[],radius=.25,limit=16,origin?:Point) {
     let best:Point|undefined, score=Infinity
     const test=(q:Point)=>{
       const d=dist(p,q)
-      if(d<score && this.free(q) && !occupied.some(o=>dist(o,q)<o.radius+radius+.05)){
+      if(d<score && this.free(q) && (!origin||this.clear(origin,q)) && !occupied.some(o=>dist(o,q)<o.radius+radius+.05)){
         score=d;best=q
       }
     }
@@ -97,7 +115,7 @@ export class Navigation {
         const side=(j-(line.length-1)/2)*.9,front=((rows-1)/2-row)*.94
         const desired=offset(anchor,heading,front,side)
         let slot=this.nearest(desired,reserved,u.radius,8)
-        if(!slot || !this.clear(anchor,slot))slot=this.nearest(anchor,reserved,u.radius)
+        if(!slot || !this.clear(anchor,slot))slot=this.nearest(anchor,reserved,u.radius,16,anchor)
         if(!slot)return
         const path:Point[]=[]
         let prev:Point=u

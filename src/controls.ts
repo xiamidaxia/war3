@@ -83,7 +83,8 @@ export const stage=(w:World,canvas:HTMLCanvasElement,mode:string,body:string)=>{
     c.beginPath()
     for(let i=0;i<=48;i++){
       const a=i*Math.PI/24
-      const b=v.screen({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r},.06)
+      const edge={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r}
+      const b=v.screen(edge,Math.max(0,v.game.w.waterLevel-v.vec(edge).z)+.06)
       c.lineTo(b.x,b.y)
     }
     if(fill){c.fillStyle=fill;c.fill()}

@@ -25,6 +25,7 @@ export class View {
     shadow?: T.Mesh
   }[] = []
   private animated: { actor: Actor; points: Point[] }[] = []
+  readonly initialFocus: Point
   focus: Point
   distance = 15
   private fires: (time: number) => void
@@ -44,6 +45,9 @@ export class View {
   ) {
     const { scene, sun, camera } = this,
       w = game.w
+    const { left, right, bottom, top } = w.bounds
+    this.initialFocus = w.mapId === 'tr' ? { x: 37.15, y: 71.2 } :
+      { x: (left + right) / 2, y: (bottom + top) / 2 }
     this.art = new Art(w)
     this.air = new Atmosphere(this.art)
     this.focus = { x: game.home.x + 1, y: game.home.y - 0.7 }
@@ -80,7 +84,7 @@ export class View {
       const first = list[0],
         unit = 'player' in first
       const creep = unit && first.player === 12
-      const actor = new Actor(this.art, key, unit ? 'team' + first.player : 'team'),
+      const actor = new Actor(this.art, key, unit ? 'team' + first.player : 'team', w.specs[first.id].treeTexture),
         meshes: T.InstancedMesh[] = []
       if (creep) this.animated.push({ actor, points: list })
       for (const child of actor.group.children) {
@@ -107,7 +111,7 @@ export class View {
           if (creep) this.natives.push({ point: o, meshes, index: i, matrix: transform, shadow })
         }
         for (const mesh of meshes) mesh.setMatrixAt(i, transform)
-        if (o.id === 'LTlt' || o.id === 'ngol') this.landscape.set(o.x + ',' + o.y, { meshes, index: i })
+        if (w.specs[o.id].treeTexture || o.id === 'ngol') this.landscape.set(o.x + ',' + o.y, { meshes, index: i })
       })
     }
     for (const s of game.sources) if (s.id === 'ngol') this.addBase(s)
@@ -122,7 +126,10 @@ export class View {
           mesh.instanceMatrix.needsUpdate = true
         }
     }
-    if (!practice) this.shore()
+    if (!practice) {
+      this.air.night = w.mapId === 'tr'
+      this.resetCamera()
+    }
     this.resize()
     window.addEventListener('resize', () => this.resize())
   }
@@ -145,26 +152,29 @@ export class View {
   vec(p: Point, z = 0) {
     return new T.Vector3(p.x, p.y, elevation(this.game.w, p.x, p.y) + z)
   }
-  shore() {
+  resetCamera() {
     this.overview = false
-    this.focus = { x: 37.15, y: 71.2 }
+    this.focus = { ...this.initialFocus }
     this.distance = 18.8
     this.air.anchor = undefined
     this.positionCamera()
   }
   positionCamera() {
     const { focus, camera, sun, distance } = this
-    focus.x = clamp(focus.x, 12, 116)
-    focus.y = clamp(focus.y, 11, 115)
+    const w = this.game.w
+    focus.x = clamp(focus.x, w.bounds.left, w.bounds.right)
+    focus.y = clamp(focus.y, w.bounds.bottom, w.bounds.top)
     const target = this.vec(focus)
-    target.z = Math.max(target.z, this.game.w.waterLevel)
+    target.z = elevation(w, focus.x, focus.y, true)
     const angle = ((360 - this.game.w.camera.AOA[0]) * Math.PI) / 180
     if (this.overview) {
-      camera.far = 340
       camera.fov = 46
       camera.up.set(0, 1, 0)
-      target.set(64, 64, 2)
-      camera.position.set(64, 64, 177 / Math.min(1, camera.aspect))
+      target.set(w.cols / 2, w.rows / 2, 2)
+      const span = Math.max(w.rows, w.cols / camera.aspect)
+      const altitude = span * 0.56 / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) + 10
+      camera.far = altitude + span
+      camera.position.set(target.x, target.y, altitude)
     } else {
       camera.far = 180
       camera.fov = 39
@@ -200,10 +210,10 @@ export class View {
       w = this.game.w
     const diff = (d: number) => {
       const pos = r.at(d, new T.Vector3())
-      return pos.z - Math.max(w.waterLevel, elevation(w, pos.x, pos.y))
+      return pos.z - elevation(w, pos.x, pos.y, true)
     }
     let lo = 0,
-      hi = this.overview ? 340 : this.distance * 2
+      hi = this.overview ? this.camera.far : this.distance * 2
     for (let i = 0; i < 18; i++) {
       const mid = (lo + hi) / 2
       if (diff(mid) > 0) lo = mid
@@ -228,7 +238,7 @@ export class View {
       score = Infinity
     for (const s of this.game.sources) {
       if (!s.amount || dist(ground, s) > 5) continue
-      const tree = s.id === 'LTlt'
+      const tree = s.spec.treeTexture
       const value = Math.min(dist(p, this.screen(s, tree ? 1.25 : 0.5)), dist(ground, s) * scale * 1.1)
       if (value < score && value < scale * (tree ? 1 : 1.9)) {
         best = s
@@ -283,7 +293,7 @@ export class View {
     for (let i = 0; i < a.count; i++)
       a.setZ(
         i,
-        Math.max(this.game.w.waterLevel, elevation(this.game.w, p.x + a.getX(i), p.y + a.getY(i))) +
+        elevation(this.game.w, p.x + a.getX(i), p.y + a.getY(i), true) +
           0.035,
       )
     a.needsUpdate = true

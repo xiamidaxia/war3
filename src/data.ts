@@ -28,6 +28,9 @@ export type Spell = {id:string;cost:number;cooldown:number;range:number;area:num
 export type Fighter = {radius:number;rank:number;turn:number;armor:number;defense:number;armorFactor:number;multipliers:number[];acquire:number;range:number;cooldown:number;windup:number;recovery:number;dice:number;sides:number;bonus:number;missile:number;cast:number;mana:number}
 export type MapEntry = { id: string; title: string; name: string; players: number }
 export type World = {
+  workshop?: boolean
+  guard: {start:number; max:number; timeout:number}
+  smoothWeights: number[]
   mapId: string
   title: string
   cols: number
@@ -53,7 +56,7 @@ export type World = {
   fog: Record<string, number[]>
   camera: Record<string, number[]>
   zFog: Record<string, number[]>
-  cliffs: { x: number; y: number; key: string; surface: string; base: number }[]
+  cliffs: { x: number; y: number; key: string; surface: string; base: number; rise?: number }[]
   shadow: Uint8Array
   waterColors: number[][]
   waterRate: number
@@ -71,6 +74,7 @@ export type World = {
 declare global {
   interface Window {
     island: {
+      exportScene: (data: string) => Promise<boolean>
       openMode: (mode: 'map' | 'practice' | 'battle' | 'editor' | 'preview', mapId?: string) => void
       maps: () => Promise<MapEntry[]>
       load: () => Promise<World>

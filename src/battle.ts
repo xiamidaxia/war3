@@ -19,6 +19,7 @@ const actions = [
 export function startBattle(w:World,canvas:HTMLCanvasElement,preview:boolean){
   const custom=preview?readDraft(w):undefined
   w.units=w.units.filter(o=>o.player!==12)
+  document.title=preview?'工坊 · 试运行':'兽族 · 西岸遭遇战'
   const sim=new Combat(w,custom?.units)
   const {v,c,center,image,map,mapPoint,radar,pan,ring,toast,run}=stage(w,canvas,'battle',`
     <header class="strip left-side plate"><strong>${custom?'场景试运行':'西岸遭遇战'}</strong><i></i>
@@ -54,6 +55,7 @@ export function startBattle(w:World,canvas:HTMLCanvasElement,preview:boolean){
     return {actor,halo,shadow,u,bar,i}
   })
   const visible=(u:Unit)=>!!u.team||v.air.mode==='clear'||v.air.vision.sees(u)
+  sim.inSight=visible
   function pick(p:Point){
     let best:Unit|undefined,min=Infinity
     const r=clamp(innerHeight*.53/v.distance,15,65)
@@ -122,7 +124,7 @@ export function startBattle(w:World,canvas:HTMLCanvasElement,preview:boolean){
       const error=sim.cast(hero,aim,u)
       if(error)return toast(error)
       color=aim==='q'?'#7fddff':'#96ff9c'
-    }else if(u&&!u.team){sim.focus(selected,u);color='#ff7050'}
+    }else if(u&&!u.team){if(!sim.focus(selected,u))return toast('当前部队无法接近目标');color='#ff7050'}
     else {
       if(!sim.move(selected,p,aim==='a'))return toast('目标附近没有可达的队形落点')
       if(aim)color='#ff984a'

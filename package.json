@@ -2,7 +2,7 @@
   "name": "isleworks",
   "version": "0.1.0",
   "private": true,
-  "description": "海龟岛 · 建造沙盒",
+  "description": "比赛地图查看器与建造沙盒",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "start": "npm run build && electron .",
     "build": "tsc --noEmit && vite build --base=./",
     "test": "tsx --test tests/*.test.ts",
+    "playtest:maps": "npm run build && node tests/maps.playtest.mjs",
     "playtest": "npm run build && node tests/playtest.mjs"
   },
   "dependencies": {

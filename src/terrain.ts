@@ -5,7 +5,8 @@ import type { Art } from './art'
 
 // Draw one complete tile, then alpha masks for higher-priority terrain types.
 export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
-  const w = art.world, stride = w.cols + 1
+  const w = art.world,
+    stride = w.cols + 1
   const walls = new Set(w.cliffs.map((c) => c.y * stride + c.x))
   const surfaces = new Map<string, typeof w.cliffs>()
   for (const c of w.cliffs) {
@@ -16,7 +17,7 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
     const xyz: number[] = [],
       uv: number[] = [],
       normal: number[] = []
-    for (const { x, y, key, base } of group) {
+    for (const { x, y, key, base, rise } of group) {
       const i = y * stride + x,
         h = w.ground
       for (const geo of art.model(key).geosets)
@@ -27,7 +28,9 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
             ty = geo.vertices[a + 1] / 128
           const south = h[i] * (1 - tx) + h[i + 1] * tx,
             north = h[i + stride] * (1 - tx) + h[i + stride + 1] * tx
-          xyz.push(x + tx, y + ty, base + geo.vertices[a + 2] / 128 + south * (1 - ty) + north * ty)
+          const delta = geo.vertices[a + 2] / 128
+          const z = rise ? base + delta * rise : base + delta + south * (1 - ty) + north * ty
+          xyz.push(x + tx, y + ty, z)
           normal.push(geo.normals[a], geo.normals[a + 1], geo.normals[a + 2])
           uv.push(geo.uvSets[0][b], geo.uvSets[0][b + 1])
         }
@@ -63,14 +66,17 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
       const i = y * stride + x,
         indices = [i, i + 1, i + stride, i + stride + 1]
       if (walls.has(i)) continue
-      const types = indices.map((k) => w.tile[k])
+      const heights = w.workshop && indices.map((k) => w.height[k])
+      const steep = heights && Math.max(...heights) - Math.min(...heights) >= .9999
+      const types = steep ? [3,3,3,3] : indices.map((k) => w.tile[k])
       const stack = [...new Set(types)].sort((a, b) => a - b)
       stack.forEach((id, layer) => {
         const batch = batches[id + (layer ? tiles.length : 0)],
           v = w.variation[i]
         const cols = art.canvas(w.terrain[id]).width > art.canvas(w.terrain[id]).height ? 8 : 4
         let tile = cols === 8 ? (v < 16 ? 16 + v : v === 16 ? 15 : 0) : v === 0 ? 0 : 15
-        if (layer) tile = types.reduce((bits, type, j) => bits | (type === id ? [2, 1, 8, 4][j] : 0), 0)
+        if (layer)
+          tile = types.reduce((bits, type, j) => bits | (type === id ? [2, 1, 8, 4][j] : 0), 0)
         const tx = (tile % 4) + (tile >= 16 ? 4 : 0),
           ty = (tile % 16) >> 2
         for (const k of [0, 1, 2, 2, 1, 3]) {

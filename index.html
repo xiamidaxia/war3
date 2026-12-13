@@ -7,14 +7,15 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
     />
-    <title>海龟岛 · 地图查看器</title>
+    <title>比赛地图查看器</title>
   </head>
   <body>
     <canvas id="world"></canvas>
-    <div id="loading">正在读取海龟岛…</div>
+    <div id="loading">正在读取地图…</div>
     <main hidden>
       <div id="atlas" class="plate">
-        <strong>海龟岛</strong>
+        <button id="mapPicker" popovertarget="mapList" aria-label="切换比赛地图">比赛地图</button>
+        <nav id="mapList" class="plate" popover aria-label="比赛地图"></nav>
         <button id="shore" title="返回截图对应的西岸河口（空格）">西岸</button>
         <button id="all" title="俯瞰整张地图（M）">全图</button>
         <i></i>
@@ -27,12 +28,12 @@
         <button id="build" title="进入独立的建造练习">建造练习</button>
       </div>
       <div id="locations" class="plate">
-        <span>出生点</span> <button>1</button><button>2</button><button>3</button><button>4</button>
+        <span>出生点</span>
       </div>
       <div id="drag" hidden></div>
       <div id="effects"></div>
       <div id="location" class="plate">
-        <button id="home" title="返回基地（空格）"><img data-art="htow" /> 海龟岛</button>
+        <button id="home" title="返回基地（空格）"><img data-art="htow" /> <span id="homeMap"></span></button>
         <button id="idle" title="选择下一名空闲农民（F1）"><img data-art="hpea" /><span></span></button>
       </div>
       <div id="economy" class="plate">
@@ -68,16 +69,17 @@
       <div id="toast" hidden></div>
       <div id="pause" hidden>
         <article class="plate">
-          <h1>海龟岛</h1>
+          <h1 id="mapHeading"></h1>
           <div id="mapHelp">
             <p>
-              拖动地面或小地图平移，滚轮缩放。空格回到西岸，数字 1–4 定位出生点。按 M
+              拖动地面或小地图平移，滚轮缩放。按空格回到初始视角，按数字键定位对应的出生点。按 M
               俯瞰整张地图，点击地图返回近景。
             </p>
             <p>
               按 D 切换昼夜，F
               切换迷雾。默认呈现已探索地形，视野外的野怪不可见。探索模式下，未访问区域保持黑色。
             </p>
+            <p>点击左上角的地图名可切换比赛地图。建造练习使用当前地图。兽族对战和场景编辑使用海龟岛。</p>
             <p>左键单击固定观察点，右键恢复跟随镜头。按 Tab 隐藏或显示界面。按 F10 打开操作说明。</p>
           </div>
           <div id="gameHelp">
