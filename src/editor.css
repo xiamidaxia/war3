@@ -1,30 +1,148 @@
-.editor #world{cursor:crosshair}
-.palette{position:absolute;top:76px;right:16px;width:266px;padding:14px;max-height:calc(100% - 94px);overflow:auto;scrollbar-width:thin}
-.palette .panel-title{display:flex;justify-content:space-between;align-items:center;margin:5px 0 9px}
-.panel-title small {font:12px 'PingFang SC',sans-serif;color:#ddd2ac}
-.tilegrid,#sides,#views {display:grid;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}
-.palette button {border:1px solid #84725066;background:#050a0c80;font-size:13px;padding:6px 1px}
-.palette button.active {border-color:#ffd06b;box-shadow:inset 0 0 8px #cda03733}
-#textures{grid-template-columns:repeat(6,minmax(0,1fr))}
-#textures button,#army button {font-size:11px;padding:2px 2px 3px}
-#textures canvas,#army img {width:100%;display:block;margin:0 auto 3px}
-#army img{width:85%}
-#objects {grid-template-columns:1fr 1.4fr 1fr;margin-bottom:5px}
-#sides,#views {grid-template-columns:repeat(3,1fr);margin-bottom:5px}
-#blueTeam{color:#89caff}#redTeam{color:#ff8968}
-#army{margin-bottom:5px}
-.palette label {display:flex;gap:8px;align-items:center;font-size:13px;color:#f2deb0;margin:14px 0}
-#size{accent-color:#eac274;flex:1;min-width:30px}
-#tip,#navHelp {font-size:12px;color:#e8dcbf;text-shadow:0 1px 3px black}
-#tip {margin-top:10px}
-#navHelp {position:absolute;bottom:22px;right:17px;pointer-events:none;background:#080f13bb;padding:5px 10px}
-#editorNote {position:absolute;bottom:18px;left:calc(min(13vw,224px) + 34px);display:flex;align-items:center;padding:7px 15px;gap:12px;color:#f4e6c4;font-variant-numeric:tabular-nums;font-size:13px}
-#action {color:var(--gold);font-weight:bold}
-#editorNote i {height:16px;border-left:1px solid #967448}
-@media(max-height:780px){
-.palette{top:68px;padding:10px;max-height:calc(100% - 78px)}
-.tilegrid,.palette label{margin-bottom:6px}
-.palette button {padding:3px 1px}
-#navHelp {display:none}
-#army img{width:32px}
+.editor #world {
+  cursor: crosshair;
+}
+.palette {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  width: 266px;
+  padding: 14px;
+  max-height: calc(100% - 94px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.palette .panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0 9px;
+}
+.panel-title small {
+  font:
+    12px 'PingFang SC',
+    sans-serif;
+  color: #ddd2ac;
+}
+.tilegrid,
+#sides,
+#views {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 15px;
+}
+.palette button {
+  border: 1px solid #84725066;
+  background: #050a0c80;
+  font-size: 13px;
+  padding: 6px 1px;
+}
+.palette button.active {
+  border-color: #ffd06b;
+  box-shadow: inset 0 0 8px #cda03733;
+}
+#textures {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#textures button,
+#army button {
+  font-size: 11px;
+  padding: 2px 2px 3px;
+}
+#textures canvas,
+#army img {
+  width: 100%;
+  display: block;
+  margin: 0 auto 3px;
+}
+#army img {
+  width: 85%;
+}
+#objects {
+  grid-template-columns: 1fr 1.4fr 1fr;
+  margin-bottom: 5px;
+}
+#sides,
+#views {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 5px;
+}
+#blueTeam {
+  color: #89caff;
+}
+#redTeam {
+  color: #ff8968;
+}
+#army {
+  margin-bottom: 5px;
+}
+.palette label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #f2deb0;
+  margin: 14px 0;
+}
+#size {
+  accent-color: #eac274;
+  flex: 1;
+  min-width: 30px;
+}
+#tip,
+#navHelp {
+  font-size: 12px;
+  color: #e8dcbf;
+  text-shadow: 0 1px 3px black;
+}
+#tip {
+  margin-top: 10px;
+}
+#navHelp {
+  position: absolute;
+  bottom: 22px;
+  right: 17px;
+  pointer-events: none;
+  background: #080f13bb;
+  padding: 5px 10px;
+}
+#editorNote {
+  position: absolute;
+  bottom: 18px;
+  left: calc(min(13vw, 224px) + 34px);
+  display: flex;
+  align-items: center;
+  padding: 7px 15px;
+  gap: 12px;
+  color: #f4e6c4;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+#action {
+  color: var(--gold);
+  font-weight: bold;
+}
+#editorNote i {
+  height: 16px;
+  border-left: 1px solid #967448;
+}
+@media (max-height: 780px) {
+  .palette {
+    top: 68px;
+    padding: 10px;
+    max-height: calc(100% - 78px);
+  }
+  .tilegrid,
+  .palette label {
+    margin-bottom: 6px;
+  }
+  .palette button {
+    padding: 3px 1px;
+  }
+  #navHelp {
+    display: none;
+  }
+  #army img {
+    width: 32px;
+  }
 }

@@ -62,13 +62,22 @@ function loadWorld(extra = false, mapId = 'tr') {
       unit.id = unit.randomUnitTables.find((entry) => entry.chance > 0)?.id ?? unit.id
   }
   const doodads = part('doo').doodads
-  const [stride, lines] = env.mapSize, cols = stride - 1, rows = lines - 1
+  const [stride, lines] = env.mapSize,
+    cols = stride - 1,
+    rows = lines - 1
   const [left, east, bottom, north] = info.cameraBoundsComplements
   const bounds = { left, right: cols - east, bottom, top: rows - north }
   const shadow = m.get('war3map.shd').bytes()
-  if (cols <= 0 || rows <= 0 || pathing.size[0] !== cols * 4 || pathing.size[1] !== rows * 4 ||
-      shadow.length !== cols * rows * 16 || bounds.right <= left || bounds.top <= bottom ||
-      units.filter((u) => u.id === 'sloc').length !== map.players)
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    pathing.size[0] !== cols * 4 ||
+    pathing.size[1] !== rows * 4 ||
+    shadow.length !== cols * rows * 16 ||
+    bounds.right <= left ||
+    bounds.top <= bottom ||
+    units.filter((u) => u.id === 'sloc').length !== map.players
+  )
     throw Error(map.title + ' 地形、寻路或出生点数据不匹配')
   const archives = []
   try {
@@ -129,8 +138,10 @@ function loadWorld(extra = false, mapId = 'tr') {
     const fog = section('FogOfWar'),
       camera = section('Camera'),
       zFog = section('TerrainZFog')
-    const roster = extra ? ['ogru','ohun','oshm','hfoo'] : []
-    const commands = text('Units/HumanUnitFunc.txt') + (extra ? '\n' + text('Units/OrcUnitFunc.txt') + '\n' + text('Units/OrcAbilityFunc.txt') : '')
+    const roster = extra ? ['ogru', 'ohun', 'oshm', 'hfoo'] : []
+    const commands =
+      text('Units/HumanUnitFunc.txt') +
+      (extra ? '\n' + text('Units/OrcUnitFunc.txt') + '\n' + text('Units/OrcAbilityFunc.txt') : '')
     const field = (id, key) =>
       commands
         .split('[' + id + ']')[1]
@@ -163,8 +174,7 @@ function loadWorld(extra = false, mapId = 'tr') {
         size = t[12] + 256 * t[13],
         maskRows = t[14] + 256 * t[15],
         stride = t[16] / 8
-      if (t[2] !== 2 || ![3, 4].includes(stride))
-        throw Error('不支持的占地纹理 ' + file)
+      if (t[2] !== 2 || ![3, 4].includes(stride)) throw Error('不支持的占地纹理 ' + file)
       const mask = new Uint8Array(size * maskRows)
       for (let i = 0; i < mask.length; i++) {
         const p = 18 + t[0] + stride * i
@@ -217,34 +227,71 @@ function loadWorld(extra = false, mapId = 'tr') {
         ...footprint(data[id].pathTex),
       }
     }
-    const smoothWeights = extra ? text('UI/WorldEditData.txt')
-      .match(/^SmoothBrushWeightsNormal=(.+)/mi)[1].split(',').map(Number) : []
-    const fighters = {}, spells = {}, guard = {}
+    const smoothWeights = extra
+      ? text('UI/WorldEditData.txt')
+          .match(/^SmoothBrushWeightsNormal=(.+)/im)[1]
+          .split(',')
+          .map(Number)
+      : []
+    const fighters = {},
+      spells = {},
+      guard = {}
     if (extra) {
-      const weapons = table('Units/UnitWeapons'), abilities = table('Units/AbilityData')
+      const weapons = table('Units/UnitWeapons'),
+        abilities = table('Units/AbilityData')
       const rules = text('Units/MiscGame.txt')
-      const rule = k => rules.match(new RegExp('^'+k+'=(.*)','im'))[1].split(',').map(Number)
+      const rule = (k) =>
+        rules
+          .match(new RegExp('^' + k + '=(.*)', 'im'))[1]
+          .split(',')
+          .map(Number)
       guard.start = rule('GuardDistance')[0] / 128
       guard.max = rule('MaxGuardDistance')[0] / 128
       guard.timeout = rule('GuardReturnTime')[0]
       for (const id of roster) {
-        const b = balance[id], a = weapons[id]
+        const b = balance[id],
+          a = weapons[id]
         fighters[id] = {
-          radius: +b.collision / 128, rank: +data[id].formation, turn: +data[id].turnRate,
-          armor: +b.def, defense: ['small','medium','large','fort','normal','hero','divine','none'].indexOf(b.defType),
-          armorFactor: rule('DefenseArmor')[0], multipliers: rule('DamageBonus'+a.atkType1),
-          acquire: +a.acquire / 128, range: +a.rangeN1 / 128, cooldown: +a.cool1, windup: +a.dmgpt1,
-          recovery: +a.backSw1, dice: +a.dice1, sides: +a.sides1, bonus: +a.dmgplus1,
-          missile: (+field(id,'Missilespeed') || 0) / 128, cast: +a.castpt || 0, mana: +b.manaN || 0,
+          radius: +b.collision / 128,
+          rank: +data[id].formation,
+          turn: +data[id].turnRate,
+          armor: +b.def,
+          defense: ['small', 'medium', 'large', 'fort', 'normal', 'hero', 'divine', 'none'].indexOf(
+            b.defType,
+          ),
+          armorFactor: rule('DefenseArmor')[0],
+          multipliers: rule('DamageBonus' + a.atkType1),
+          acquire: +a.acquire / 128,
+          range: +a.rangeN1 / 128,
+          cooldown: +a.cool1,
+          windup: +a.dmgpt1,
+          recovery: +a.backSw1,
+          dice: +a.dice1,
+          sides: +a.sides1,
+          bonus: +a.dmgplus1,
+          missile: (+field(id, 'Missilespeed') || 0) / 128,
+          cast: +a.castpt || 0,
+          mana: +b.manaN || 0,
         }
       }
-      for (const [key,id] of Object.entries({q:'AOcl',w:'AOhw',e:'AOws'})) {
+      for (const [key, id] of Object.entries({ q: 'AOcl', w: 'AOhw', e: 'AOws' })) {
         const a = abilities[id]
-        spells[key] = {id, cost:+a.Cost1, cooldown:+a.Cool1, range:+a.Rng1/128||0, area:+a.Area1/128,
-          power:+a.DataA1, count:+a.DataB1||1, decay:+a.DataC1||0, stun:+a.Dur1||0, order:field(id,'Order')}
-        texture(id,field(id,'Art'))
+        spells[key] = {
+          id,
+          cost: +a.Cost1,
+          cooldown: +a.Cool1,
+          range: +a.Rng1 / 128 || 0,
+          area: +a.Area1 / 128,
+          power: +a.DataA1,
+          count: +a.DataB1 || 1,
+          decay: +a.DataC1 || 0,
+          stun: +a.Dur1 || 0,
+          order: field(id, 'Order'),
+        }
+        texture(id, field(id, 'Art'))
       }
-      for(const id of ['Attack','HoldPosition']) texture(id,'ReplaceableTextures/CommandButtons/BTN'+id+'.blp')
+      for (const id of ['Attack', 'HoldPosition'])
+        texture(id, 'ReplaceableTextures/CommandButtons/BTN' + id + '.blp')
     }
     const pos = (o) => ({
       z: o.location[2] / 128,
@@ -261,9 +308,13 @@ function loadWorld(extra = false, mapId = 'tr') {
       if (!specs[o.id]) {
         const tree = p.targType === 'tree'
         specs[o.id] = {
-          ...footprint(p.pathTex), hp: +p.HP || 0, occluder: +p.occH / 128 || 0,
+          ...footprint(p.pathTex),
+          hp: +p.HP || 0,
+          occluder: +p.occH / 128 || 0,
           treeTexture: tree ? texture(p.texFile, p.texFile + '.blp') : undefined,
-          shadowKey: tree ? texture(p.shadow, 'ReplaceableTextures/Shadows/' + p.shadow + '.blp', true) : undefined,
+          shadowKey: tree
+            ? texture(p.shadow, 'ReplaceableTextures/Shadows/' + p.shadow + '.blp', true)
+            : undefined,
         }
       }
       return { ...pos(o), key, scale: o.scale[0] }
@@ -337,8 +388,15 @@ function loadWorld(extra = false, mapId = 'tr') {
     addModel('portrait', ui.hpea.file + '_Portrait')
     textures.minimap = m.get('war3mapMap.blp').arrayBuffer()
     return {
-      fighters, spells, smoothWeights, guard,
-      mapId: map.id, title: map.title, cols, rows, bounds,
+      fighters,
+      spells,
+      smoothWeights,
+      guard,
+      mapId: map.id,
+      title: map.title,
+      cols,
+      rows,
+      bounds,
       name: m.name,
       models,
       textures,
@@ -353,9 +411,11 @@ function loadWorld(extra = false, mapId = 'tr') {
       units: units
         .filter((u) => u.id !== 'sloc')
         .map((o) => ({
-          ...pos(o), gold: o.goldAmount,
+          ...pos(o),
+          gold: o.goldAmount,
           // Older maps have 12 player slots, newer ones 24. Normalize neutral owners.
-          player: o.player >= 24 ? o.player - 12 : o.player, scale: o.scale[0],
+          player: o.player >= 24 ? o.player - 12 : o.player,
+          scale: o.scale[0],
         })),
       fog,
       camera,

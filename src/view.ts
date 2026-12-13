@@ -46,8 +46,8 @@ export class View {
     const { scene, sun, camera } = this,
       w = game.w
     const { left, right, bottom, top } = w.bounds
-    this.initialFocus = w.mapId === 'tr' ? { x: 37.15, y: 71.2 } :
-      { x: (left + right) / 2, y: (bottom + top) / 2 }
+    this.initialFocus =
+      w.mapId === 'tr' ? { x: 37.15, y: 71.2 } : { x: (left + right) / 2, y: (bottom + top) / 2 }
     this.art = new Art(w)
     this.air = new Atmosphere(this.art)
     this.focus = { x: game.home.x + 1, y: game.home.y - 0.7 }
@@ -84,7 +84,12 @@ export class View {
       const first = list[0],
         unit = 'player' in first
       const creep = unit && first.player === 12
-      const actor = new Actor(this.art, key, unit ? 'team' + first.player : 'team', w.specs[first.id].treeTexture),
+      const actor = new Actor(
+          this.art,
+          key,
+          unit ? 'team' + first.player : 'team',
+          w.specs[first.id].treeTexture,
+        ),
         meshes: T.InstancedMesh[] = []
       if (creep) this.animated.push({ actor, points: list })
       for (const child of actor.group.children) {
@@ -111,7 +116,8 @@ export class View {
           if (creep) this.natives.push({ point: o, meshes, index: i, matrix: transform, shadow })
         }
         for (const mesh of meshes) mesh.setMatrixAt(i, transform)
-        if (w.specs[o.id].treeTexture || o.id === 'ngol') this.landscape.set(o.x + ',' + o.y, { meshes, index: i })
+        if (w.specs[o.id].treeTexture || o.id === 'ngol')
+          this.landscape.set(o.x + ',' + o.y, { meshes, index: i })
       })
     }
     for (const s of game.sources) if (s.id === 'ngol') this.addBase(s)
@@ -134,12 +140,13 @@ export class View {
     window.addEventListener('resize', () => this.resize())
   }
   rebuildGround() {
-    for(const mesh of this.floor.children)if(mesh instanceof T.Mesh){
-      mesh.geometry.dispose()
-      mesh.material.dispose()
-    }
+    for (const mesh of this.floor.children)
+      if (mesh instanceof T.Mesh) {
+        mesh.geometry.dispose()
+        mesh.material.dispose()
+      }
     this.floor.clear()
-    this.sea=terrain(this.floor,this.art,this.air)
+    this.sea = terrain(this.floor, this.art, this.air)
     this.positionCamera()
   }
   resize() {
@@ -172,7 +179,7 @@ export class View {
       camera.up.set(0, 1, 0)
       target.set(w.cols / 2, w.rows / 2, 2)
       const span = Math.max(w.rows, w.cols / camera.aspect)
-      const altitude = span * 0.56 / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) + 10
+      const altitude = (span * 0.56) / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) + 10
       camera.far = altitude + span
       camera.position.set(target.x, target.y, altitude)
     } else {
@@ -291,11 +298,7 @@ export class View {
     const a = mesh.geometry.attributes.position
     mesh.position.set(p.x, p.y, 0)
     for (let i = 0; i < a.count; i++)
-      a.setZ(
-        i,
-        elevation(this.game.w, p.x + a.getX(i), p.y + a.getY(i), true) +
-          0.035,
-      )
+      a.setZ(i, elevation(this.game.w, p.x + a.getX(i), p.y + a.getY(i), true) + 0.035)
     a.needsUpdate = true
   }
   private clearBase(p: Target) {

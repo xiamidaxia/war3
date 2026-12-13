@@ -74,10 +74,11 @@ async function main() {
   if (entry) el('loading').textContent = '正在读取' + entry.title + '…'
   const w = await window.island.load()
   document.title = w.title + ' · ' + (currentMode === 'practice' ? '建造练习' : '地图查看器')
-  if (currentMode === 'battle' || currentMode === 'preview') return (await import('./battle')).startBattle(w,world,currentMode === 'preview')
-  if (currentMode === 'editor') return (await import('./editor')).startEditor(w,world)
-  el('battle').onclick=()=>window.island.openMode('battle')
-  el('editor').onclick=()=>window.island.openMode('editor')
+  if (currentMode === 'battle' || currentMode === 'preview')
+    return (await import('./battle')).startBattle(w, world, currentMode === 'preview')
+  if (currentMode === 'editor') return (await import('./editor')).startEditor(w, world)
+  el('battle').onclick = () => window.island.openMode('battle')
+  el('editor').onclick = () => window.island.openMode('editor')
   setupMapMenu(maps, w.mapId)
   el('homeMap').textContent = el('mapHeading').textContent = w.title
   if (w.mapId !== 'tr') {
@@ -90,7 +91,7 @@ async function main() {
   game.rate = 4
   const practice = currentMode === 'practice'
   document.body.className = practice ? 'practice' : 'viewer'
-  const switchMode = () => window.island.openMode(practice?'map':'practice')
+  const switchMode = () => window.island.openMode(practice ? 'map' : 'practice')
   el('build').onclick = el('atlasReturn').onclick = switchMode
   const v = new View(game, world, practice),
     art = v.art
@@ -415,7 +416,11 @@ async function main() {
     pic.hidden = !el('face').hidden
     if (!pic.hidden)
       pic.src = image(first.spec.treeTexture ? 'Lumber' : first.id === 'ngol' ? 'Goldmine' : first.id)
-    setText(el('name'), (first.spec.treeTexture ? '树木' : names[first.id]) + (selected.length > 1 ? ' × ' + selected.length : ''))
+    setText(
+      el('name'),
+      (first.spec.treeTexture ? '树木' : names[first.id]) +
+        (selected.length > 1 ? ' × ' + selected.length : ''),
+    )
     const q = el('queue')
     q.replaceChildren()
     if (b)

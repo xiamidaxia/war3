@@ -8,6 +8,12 @@ Electron + Three.js，默认打开海龟岛西岸河口。启动时从本机 War
 
 默认目录是 `/Applications/Warcraft III (Legacy)`。换位置后可设置环境变量 `WAR3_DIR`。目录下需要 `War3.mpq`、`War3x.mpq` 和 `Maps` 下的对应地图。仅列出本机存在的比赛地图，暂不支持 CASC 安装包。
 
+## 兽族对战和场景工坊
+
+- `npm run battle` 打开西岸 6 对 6 遭遇战。拖框选队，右键移动或集火，A 攻击移动，P 看路径与碰撞圈，F1 选练习英雄，F2 选全队，Q、W、E 施法。
+- `npm run editor` 打开场景工坊。新建或编辑示例，绘制高低地、坡道、深浅水及地表，种树，摆放两方单位，按 F5 试运行。自动保存草稿，支持本机存档和 JSON 导入导出。当前不支持 W3X 写回和事件。
+- [操作与示例](docs/战斗与场景.md) 和 [实现分析](docs/RTS.md) 分别说明可玩的流程和本机证据。用 `npm run playtest:workshop` 验证两个模式间的完整交互。
+
 ## 切换比赛地图
 
 点击左上角地图名切换，或用启动参数直接进入指定地图。经典版失落的神庙可用 `npm start -- --map=losttemp`，雪地版可用 `npm start -- --map=lt-tft`。其他地图也可用下表中的代号，大小写均可。

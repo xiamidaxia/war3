@@ -23,20 +23,50 @@ export type Spec = {
   speed: number
 }
 export type Prop = Point & { z: number; id: string; key: string; angle: number; scale: number }
-export type Key = 'q'|'w'|'e'
-export type Spell = {id:string;cost:number;cooldown:number;range:number;area:number;power:number;count:number;decay:number;stun:number;order:string}
-export type Fighter = {radius:number;rank:number;turn:number;armor:number;defense:number;armorFactor:number;multipliers:number[];acquire:number;range:number;cooldown:number;windup:number;recovery:number;dice:number;sides:number;bonus:number;missile:number;cast:number;mana:number}
+export type Key = 'q' | 'w' | 'e'
+export type Spell = {
+  id: string
+  cost: number
+  cooldown: number
+  range: number
+  area: number
+  power: number
+  count: number
+  decay: number
+  stun: number
+  order: string
+}
+export type Fighter = {
+  radius: number
+  rank: number
+  turn: number
+  armor: number
+  defense: number
+  armorFactor: number
+  multipliers: number[]
+  acquire: number
+  range: number
+  cooldown: number
+  windup: number
+  recovery: number
+  dice: number
+  sides: number
+  bonus: number
+  missile: number
+  cast: number
+  mana: number
+}
 export type MapEntry = { id: string; title: string; name: string; players: number }
 export type World = {
   workshop?: boolean
-  guard: {start:number; max:number; timeout:number}
+  guard: { start: number; max: number; timeout: number }
   smoothWeights: number[]
   mapId: string
   title: string
   cols: number
   rows: number
   bounds: { left: number; right: number; bottom: number; top: number }
-  fighters: Record<string,Fighter>
+  fighters: Record<string, Fighter>
   spells: Record<Key, Spell>
   name: string
   models: Record<string, ArrayBuffer>
@@ -82,7 +112,9 @@ declare global {
   }
 }
 export const names: Record<string, string> = {
-  ogru:'兽族步兵', ohun:'猎头者', oshm:'萨满祭司',
+  ogru: '兽族步兵',
+  ohun: '猎头者',
+  oshm: '萨满祭司',
   hpea: '农民',
   hfoo: '步兵',
   htow: '城镇大厅',
@@ -110,9 +142,10 @@ export function elevation(w: World, x: number, y: number, includeWater = false) 
     i = Math.floor(y) * stride + Math.floor(x),
     u = x % 1,
     v = y % 1
-  const sample = (h: Float32Array) => u + v <= 1
-    ? h[i] * (1 - u - v) + h[i + 1] * u + h[i + stride] * v
-    : h[i + stride + 1] * (u + v - 1) + h[i + 1] * (1 - v) + h[i + stride] * (1 - u)
+  const sample = (h: Float32Array) =>
+    u + v <= 1
+      ? h[i] * (1 - u - v) + h[i + 1] * u + h[i + stride] * v
+      : h[i + stride + 1] * (u + v - 1) + h[i + 1] * (1 - v) + h[i + stride] * (1 - u)
   const ground = sample(w.height)
   if (!includeWater || !(w.wet[i] || w.wet[i + 1] || w.wet[i + stride] || w.wet[i + stride + 1]))
     return ground

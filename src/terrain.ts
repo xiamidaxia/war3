@@ -29,7 +29,20 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
           const south = h[i] * (1 - tx) + h[i + 1] * tx,
             north = h[i + stride] * (1 - tx) + h[i + stride + 1] * tx
           const delta = geo.vertices[a + 2] / 128
-          const z = rise ? base + delta * rise : base + delta + south * (1 - ty) + north * ty
+          // At the end of a cliff, match the neighbouring slope's straight
+          // edge instead of leaving a gap under the curved wall profile.
+          const joinsSlope =
+            rise &&
+            ((tx < 0.0001 && !walls.has(i - 1)) ||
+              (tx > 0.9999 && !walls.has(i + 1)) ||
+              (ty < 0.0001 && !walls.has(i - stride)) ||
+              (ty > 0.9999 && !walls.has(i + stride)))
+          const surfaceHeight = south * (1 - ty) + north * ty
+          const z = rise
+            ? joinsSlope
+              ? surfaceHeight
+              : base + delta * rise
+            : base + delta + surfaceHeight
           xyz.push(x + tx, y + ty, z)
           normal.push(geo.normals[a], geo.normals[a + 1], geo.normals[a + 2])
           uv.push(geo.uvSets[0][b], geo.uvSets[0][b + 1])
@@ -67,16 +80,15 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
         indices = [i, i + 1, i + stride, i + stride + 1]
       if (walls.has(i)) continue
       const heights = w.workshop && indices.map((k) => w.height[k])
-      const steep = heights && Math.max(...heights) - Math.min(...heights) >= .9999
-      const types = steep ? [3,3,3,3] : indices.map((k) => w.tile[k])
+      const steep = heights && Math.max(...heights) - Math.min(...heights) >= 0.9999
+      const types = steep ? [3, 3, 3, 3] : indices.map((k) => w.tile[k])
       const stack = [...new Set(types)].sort((a, b) => a - b)
       stack.forEach((id, layer) => {
         const batch = batches[id + (layer ? tiles.length : 0)],
           v = w.variation[i]
         const cols = art.canvas(w.terrain[id]).width > art.canvas(w.terrain[id]).height ? 8 : 4
         let tile = cols === 8 ? (v < 16 ? 16 + v : v === 16 ? 15 : 0) : v === 0 ? 0 : 15
-        if (layer)
-          tile = types.reduce((bits, type, j) => bits | (type === id ? [2, 1, 8, 4][j] : 0), 0)
+        if (layer) tile = types.reduce((bits, type, j) => bits | (type === id ? [2, 1, 8, 4][j] : 0), 0)
         const tx = (tile % 4) + (tile >= 16 ? 4 : 0),
           ty = (tile % 16) >> 2
         for (const k of [0, 1, 2, 2, 1, 3]) {
