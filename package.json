@@ -1,0 +1,29 @@
+{
+  "name": "isleworks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "海龟岛 · 建造沙盒",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "battle": "npm run build && electron . --battle",
+    "editor": "npm run build && electron . --editor",
+    "start": "npm run build && electron .",
+    "build": "tsc --noEmit && vite build --base=./",
+    "test": "tsx --test tests/*.test.ts",
+    "playtest": "npm run build && node tests/playtest.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "mdx-m3-viewer": "5.12.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "@types/three": "latest",
+    "@types/node": "^22.0.0",
+    "vite": "^7.0.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.21.0",
+    "playwright": "latest"
+  }
+}

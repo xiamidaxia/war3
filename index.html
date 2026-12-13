@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>海龟岛 · 地图查看器</title>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="loading">正在读取海龟岛…</div>
+    <main hidden>
+      <div id="atlas" class="plate">
+        <strong>海龟岛</strong>
+        <button id="shore" title="返回截图对应的西岸河口（空格）">西岸</button>
+        <button id="all" title="俯瞰整张地图（M）">全图</button>
+        <i></i>
+        <button id="day" title="切换光照（D）">夜晚</button>
+        <button id="fog" title="切换已探索、探索中、无迷雾（F）">战争迷雾</button>
+        <i></i>
+        <button id="help" title="查看操作说明（F10）">操作</button>
+        <button id="battle">兽族对战</button>
+        <button id="editor">场景编辑</button>
+        <button id="build" title="进入独立的建造练习">建造练习</button>
+      </div>
+      <div id="locations" class="plate">
+        <span>出生点</span> <button>1</button><button>2</button><button>3</button><button>4</button>
+      </div>
+      <div id="drag" hidden></div>
+      <div id="effects"></div>
+      <div id="location" class="plate">
+        <button id="home" title="返回基地（空格）"><img data-art="htow" /> 海龟岛</button>
+        <button id="idle" title="选择下一名空闲农民（F1）"><img data-art="hpea" /><span></span></button>
+      </div>
+      <div id="economy" class="plate">
+        <span title="黄金"><img data-art="Gold" /><b id="gold"></b></span>
+        <span title="木材"><img data-art="Lumber" /><b id="wood"></b></span>
+        <span title="已占及预留人口 / 人口上限"><img data-art="Human" /><b id="food"></b></span>
+      </div>
+      <div id="tools" class="plate">
+        <button id="atlasReturn">查看地图</button><time>00:00</time
+        ><button id="speed" title="切换生产速度"></button>
+        <button id="menu" title="暂停和操作说明（F10）">菜单</button>
+      </div>
+      <section id="map">
+        <canvas id="mini" width="420" height="420" title="拖动镜头，右键派遣单位"></canvas>
+      </section>
+      <section id="detail" class="plate">
+        <button id="portrait" title="定位所选对象">
+          <canvas id="face"></canvas><img id="static" />
+        </button>
+        <div id="info">
+          <div class="line"><strong id="name"></strong><span id="status"></span></div>
+          <div id="bar">
+            <div></div>
+            <span></span>
+          </div>
+          <div id="hint"></div>
+          <div id="queue"></div>
+        </div>
+      </section>
+      <section id="orders"><div id="buttons"></div></section>
+      <div id="guide" hidden></div>
+      <div id="tooltip" class="plate" hidden></div>
+      <div id="toast" hidden></div>
+      <div id="pause" hidden>
+        <article class="plate">
+          <h1>海龟岛</h1>
+          <div id="mapHelp">
+            <p>
+              拖动地面或小地图平移，滚轮缩放。空格回到西岸，数字 1–4 定位出生点。按 M
+              俯瞰整张地图，点击地图返回近景。
+            </p>
+            <p>
+              按 D 切换昼夜，F
+              切换迷雾。默认呈现已探索地形，视野外的野怪不可见。探索模式下，未访问区域保持黑色。
+            </p>
+            <p>左键单击固定观察点，右键恢复跟随镜头。按 Tab 隐藏或显示界面。按 F10 打开操作说明。</p>
+          </div>
+          <div id="gameHelp">
+            <p>左键选择，拖框多选，按住 Shift 增减选择。双击农民选中屏幕内的同类单位。</p>
+            <p>
+              右键地面移动，右键金矿或树木采集，右键未完工的建筑协助施工。选中大厅训练农民，选中兵营训练步兵。
+            </p>
+            <p>
+              按 B 打开建造栏，点击建筑后左键放置。右键或 Esc 退出选址。选中工地可取消建造，返还 75%
+              资源。
+            </p>
+            <p>
+              方向键或中键拖动镜头，滚轮缩放。空格返回基地，F1 选择空闲农民，F10 暂停。数字键配合 Ctrl 或
+              ⌘ 编队。
+            </p>
+            <p class="note">单机建造练习 · 中立单位仅展示 · 倍速影响施工与训练</p>
+          </div>
+          <button id="resume">继续</button>
+        </article>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,480 @@
+:root {
+  color-scheme: dark;
+  --gold: #ffdc86;
+  --unit: clamp(45px, min(6.25vh, 4.8vw), 82px);
+  font:
+    15px/1.5 'PingFang SC',
+    sans-serif;
+  color: #fffbef;
+  user-select: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #101822;
+  cursor: var(--hand, default);
+}
+[hidden] {
+  display: none !important;
+}
+#world,
+#loading,
+#pause,
+#effects {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#world {
+  display: block;
+}
+#loading {
+  padding: 40vh 5vw;
+  text-align: center;
+  font-size: 18px;
+  color: var(--gold);
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: var(--hand, pointer);
+}
+button:hover {
+  color: var(--gold);
+  filter: brightness(1.35);
+}
+button:active {
+  transform: translateY(1px);
+}
+img {
+  display: block;
+  pointer-events: none;
+}
+.plate,
+#guide,
+#tooltip {
+  background:
+    linear-gradient(#0c141b33, #06081199),
+    var(--back) center/220px;
+  border: 2px ridge #ac905d;
+  box-shadow:
+    0 0 0 2px #1c1711,
+    0 4px 14px #000a,
+    inset 0 0 16px #000b;
+}
+#location,
+#economy,
+#tools {
+  position: absolute;
+  top: 13px;
+  display: flex;
+  align-items: center;
+  height: 45px;
+  font:
+    bold 17px Georgia,
+    'Songti SC',
+    serif;
+  color: var(--gold);
+  text-shadow: 1px 2px #000;
+}
+#location {
+  left: 15px;
+}
+#tools {
+  right: 15px;
+}
+#economy {
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+}
+#location button,
+#economy > span,
+#tools > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  height: 27px;
+}
+#location img {
+  width: 28px;
+}
+#location button + button,
+#economy > span + span,
+#tools > * + * {
+  border-left: 1px solid #78694b;
+}
+#economy > span {
+  min-width: 100px;
+}
+#economy img {
+  width: 26px;
+}
+#economy b,
+#idle,
+#tools time {
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+#tools button {
+  min-width: 64px;
+}
+#map,
+#orders,
+#detail {
+  position: absolute;
+  bottom: 0;
+}
+#map,
+#orders {
+  filter: drop-shadow(0 -2px 5px #0009);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+#map {
+  left: 0;
+  width: calc(var(--unit) * 3.72);
+  aspect-ratio: 306/330;
+  background-image: var(--map);
+}
+#mini {
+  position: absolute;
+  left: 6.5%;
+  top: 11.7%;
+  width: 90%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+}
+#orders {
+  right: 0;
+  width: calc(var(--unit) * 5);
+  aspect-ratio: 400/320;
+  background-image: var(--orders);
+}
+#buttons {
+  position: absolute;
+  inset: 16.5% 5.7% 3.8% 8.1%;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(4, 1fr);
+  gap: 2.2% 1.8%;
+  background: #090e13;
+}
+#buttons button {
+  position: relative;
+  background: var(--icon) center/cover;
+  box-shadow: 0 0 0 2px #48494b;
+}
+#buttons button:hover,
+#buttons .active {
+  box-shadow:
+    0 0 0 2px #f4c55f,
+    0 0 10px #f4ce69;
+}
+#buttons button.locked {
+  filter: grayscale(0.76) brightness(0.58);
+}
+kbd {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  color: #ffe499;
+  font: bold clamp(11px, 1.45vh, 16px) Georgia;
+  text-shadow:
+    0 1px 2px #000,
+    1px 0 2px #000;
+  background: #000b;
+  padding: 1px 3px;
+}
+#detail {
+  left: 49%;
+  transform: translateX(-50%);
+  width: min(44vw, 555px);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 0;
+}
+#portrait {
+  width: calc(var(--unit) * 2);
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 2px #1e1409;
+  border: 2px ridge #d0aa64;
+  background: black;
+  overflow: hidden;
+  flex: none;
+}
+#portrait > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#info {
+  flex: 1;
+  min-width: 0;
+  padding-right: 5px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 7px;
+}
+#name,
+h1 {
+  font:
+    bold 21px 'Songti SC',
+    serif;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+#bar {
+  height: 19px;
+  position: relative;
+  background: #090806;
+  border: 1px solid #080908;
+  box-shadow: 0 0 0 1px #6d6045;
+}
+#bar div {
+  height: 100%;
+  background: linear-gradient(#65be3e, #20671b);
+}
+#bar span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font: bold 14px/17px Georgia;
+  text-shadow: 1px 1px 1px black;
+}
+#status {
+  color: #e0d9be;
+  font-size: 14px;
+}
+#hint {
+  margin-top: 10px;
+  color: #e0d9be;
+  font-size: clamp(12px, 1.45vh, 16px);
+  text-wrap: balance;
+}
+#queue {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+#queue img {
+  width: 30px;
+}
+#drag {
+  position: fixed;
+  background: #66ff991c;
+  border: 1px solid #79ff74;
+  pointer-events: none;
+}
+#guide,
+#toast {
+  position: fixed;
+  bottom: calc(var(--unit) * 2.2 + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  color: #ffde76;
+  pointer-events: none;
+}
+#toast {
+  bottom: auto;
+  top: 13%;
+  font-weight: bold;
+  font-size: 19px;
+  text-shadow: 1px 1px 3px black;
+  background: #0009;
+}
+#tooltip {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--unit) * 4 + 6px);
+  width: 280px;
+  padding: 12px 16px;
+  pointer-events: none;
+}
+#tooltip strong {
+  display: block;
+  color: var(--gold);
+  font-size: 17px;
+}
+#tooltip span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+#tooltip img {
+  width: 21px;
+}
+#tooltip em {
+  color: #ff937b;
+  display: block;
+  font-style: normal;
+}
+#effects {
+  pointer-events: none;
+  overflow: hidden;
+}
+#effects > div {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #ffdf60;
+  text-shadow: 1px 1px 2px black;
+  font-weight: bold;
+  white-space: nowrap;
+}
+#effects .progress {
+  width: 86px;
+  height: 8px;
+  border: 1px solid #171105;
+  background: #252116;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: #63da49;
+}
+#pause {
+  display: grid;
+  place-items: center;
+  background: #030a12a6;
+}
+article {
+  width: min(510px, 80vw);
+  padding: 20px 37px 28px;
+}
+h1 {
+  text-align: center;
+  font-size: 27px;
+}
+.note {
+  color: #d8be82;
+  font-size: 14px;
+}
+#resume {
+  display: block;
+  background: #16212b;
+  border: 2px ridge #bc9952;
+  padding: 6px 40px;
+  color: var(--gold);
+  margin: auto;
+}
+@media (max-width: 1100px) {
+  #detail {
+    width: 43vw;
+    gap: 10px;
+  }
+  #tools > *,
+  #location button {
+    padding: 0 9px;
+  }
+  #economy > span {
+    min-width: 84px;
+    padding: 0 10px;
+  }
+}
+#atlas,
+#locations {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f7e4ba;
+  height: 44px;
+  font-size: 15px;
+  top: 14px;
+  font-weight: 500;
+}
+#atlas {
+  left: 16px;
+  padding: 0 9px;
+}
+#atlas strong {
+  font:
+    bold 20px 'Songti SC',
+    serif;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  padding: 0 8px;
+}
+#atlas i {
+  height: 18px;
+  border-right: 1px solid #997b49;
+  margin: 0 2px;
+}
+#atlas button,
+#locations button {
+  padding: 5px 9px;
+}
+#atlas button:hover,
+#locations button:hover,
+#atlas .on {
+  color: #ffe29c;
+  background: #d49c2c29;
+}
+#locations {
+  right: 16px;
+  padding: 0 12px;
+  gap: 3px;
+}
+#locations span {
+  margin-right: 7px;
+  color: #cfba8a;
+}
+#locations button {
+  font: bold 17px Georgia;
+  border: 1px solid #6b614e;
+  color: #ffe6ab;
+}
+body.viewer #detail,
+body.viewer #orders,
+body.viewer #location,
+body.viewer #economy,
+body.viewer #tools,
+body.viewer #gameHelp,
+body.practice #mapHelp,
+body.practice #atlas,
+body.practice #locations {
+  display: none;
+}
+body.viewer #map {
+  width: clamp(156px, 21vh, 252px);
+}
+body.viewer #world {
+  cursor: grab;
+}
+body.viewer #world:active {
+  cursor: grabbing;
+}
+body.clean main > :not(#pause) {
+  display: none !important;
+}
+body.clean #world:not(:active) {
+  cursor: none;
+}
+@media (max-width: 1120px) {
+  #tools > *,
+  #location button {
+    padding: 0 6px;
+    font-size: 15px;
+  }
+  #tools button {
+    min-width: 50px;
+  }
+  #atlas {
+    gap: 4px;
+  }
+}

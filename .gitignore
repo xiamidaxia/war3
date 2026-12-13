@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.w3x
+*.mpq
+test-results/
+
+.idea/

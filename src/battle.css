@@ -1,0 +1,33 @@
+.blue,.red {font-weight:600;margin:0 6px}
+.blue{color:#8bcaff}.red{color:#ff8866}
+#pips,.pip {position:absolute;top:0;left:0;pointer-events:none}
+.pip {width:clamp(36px,3.8vw,62px);background:black;border:1.5px solid #100f0b;box-shadow:0 1px 3px #0009}
+.pip b,.pip em {display:block;height:5px;width:var(--life);background:linear-gradient(#71ee43,#23931d)}
+.enemy b {background:linear-gradient(#ff7450,#b52818)}
+.champion {border-color:#f4d273;width:clamp(51px,5vw,83px)}
+.pip em {width:var(--mana);background:#4598ef;height:3px;margin-top:1px}
+.pip.stun:after {content:'眩晕';position:absolute;bottom:10px;left:15%;color:#ffda50;text-shadow:1px 1px black}
+#troops,#ordersBox {position:absolute;display:flex;align-items:center;gap:10px;bottom:16px;padding:12px;height:calc(var(--unit)*2);max-height:150px}
+#troops {left:calc(13vw + 36px);width:clamp(386px,35vw,635px)}
+#troops > div {min-width:0;flex:1}
+#portraitBtn img {width:calc(var(--unit)*1.25);border:2px ridge #977145}
+#summary {font-weight:600;color:var(--gold);margin-bottom:6px;font-size:clamp(12px,1vw,16px);white-space:nowrap}
+#squad {display:flex;gap:4px;overflow:auto}
+#squad button {position:relative;flex-shrink:0;border:1px solid #978357;background:black}
+#squad .hero{border-color:#ffda6c}
+#squad img {width:calc(var(--unit)*.78)}
+#squad i {display:block;width:var(--hp);height:3px;background:#59de32}
+#ordersBox {right:16px;gap:6px}
+#ordersBox button {position:relative;color:#ffe6aa;line-height:1;font-size:clamp(11px,.91vw,15px)}
+#ordersBox button:nth-child(4) {margin-left:10px}
+#ordersBox img {width:var(--unit);border:1px solid #8a7755;margin-bottom:5px}
+#ordersBox .active img {outline:2px solid #ffdf7a}
+#ordersBox .dim img {filter:brightness(.44) saturate(.4)}
+#ordersBox kbd {position:absolute;top:2px;left:2px;font:bold 13px Georgia;padding:1px 3px;background:#070904cc}
+#ordersBox b {position:absolute;top:25%;left:40%;font-size:18px;color:white;text-shadow:0 1px 3px black}
+#abilityTip {position:absolute;bottom:calc(2 * var(--unit) + 28px);right:16px;padding:12px 18px;line-height:1.7;font-size:14px;pointer-events:none}
+#abilityTip strong,#result strong {color:var(--gold)}
+#abilityTip span {color:#90bcff}
+#result {position:absolute;top:18%;left:50%;transform:translate(-50%);padding:12px 22px}
+#result strong {margin-right:20px;font: bold 22px 'Songti SC',serif}
+@media (min-width:1800px){#troops{left:264px}}
