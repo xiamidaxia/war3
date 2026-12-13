@@ -2,18 +2,22 @@
   "name": "isleworks",
   "version": "0.1.0",
   "private": true,
-  "description": "比赛地图查看器与建造沙盒",
+  "description": "星炬谷 · 原创三维地图工坊",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
+    "legacy": "npm run build && electron . --legacy",
+    "build:vale": "tsc --noEmit && VALE_ONLY=1 vite build --base=./ --outDir dist-vale && node scripts/portable.mjs",
+    "playtest:vale": "npm run build && npm run build:vale && node tests/vale.playtest.mjs",
     "battle": "npm run build && electron . --battle",
-    "editor": "npm run build && electron . --editor",
+    "editor": "npm start",
     "start": "npm run build && electron .",
     "build": "tsc --noEmit && vite build --base=./",
     "test": "tsx --test tests/*.test.ts",
     "playtest:workshop": "npm run build && node tests/workshop.playtest.mjs",
     "playtest:maps": "npm run build && node tests/maps.playtest.mjs",
-    "playtest": "npm run build && node tests/playtest.mjs"
+    "playtest": "npm run build && node tests/playtest.mjs",
+    "legacy:editor": "npm run build && electron . --editor"
   },
   "dependencies": {
     "three": "^0.187.0",

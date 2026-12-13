@@ -1,23 +1,30 @@
 const { app, BrowserWindow, ipcMain, Menu, dialog } = require('electron')
 const path = require('node:path')
-const { loadWorld } = require('./data.cjs')
-const { findMap, installedMaps } = require('./maps.cjs')
-app.setName('比赛地图查看器')
-const modes = ['map', 'practice', 'battle', 'editor', 'preview']
+const installedMaps = () => require('./maps.cjs').installedMaps()
+app.setName('星炬谷')
+const modes = ['vale', 'map', 'practice', 'battle', 'editor', 'preview']
 const scenarios = ['battle', 'editor', 'preview']
+const mapFlag = process.argv.find((s) => s.startsWith('--map='))
 const initialMode = process.argv.includes('--battle')
   ? 'battle'
   : process.argv.includes('--editor')
     ? 'editor'
-    : 'map'
-let selectedMap = findMap(process.argv.find((s) => s.startsWith('--map='))?.slice(6))?.id
-let win
+    : process.argv.includes('--legacy') || mapFlag
+      ? 'map'
+      : 'vale'
+let selectedMap, win
 function showMode(mode) {
-  win.loadFile(path.join(__dirname, '../dist/index.html'), { query: { mode, map: selectedMap } })
+  if (mode === 'vale') return win.loadFile(path.join(__dirname, '../dist/index.html'))
+  const available = installedMaps()
+  if (!selectedMap)
+    selectedMap =
+      require('./maps.cjs').findMap(mapFlag?.slice(6))?.id ||
+      available.find((m) => m.id === 'tr')?.id ||
+      available[0]?.id ||
+      'tr'
+  win.loadFile(path.join(__dirname, '../dist/legacy.html'), { query: { mode, map: selectedMap } })
 }
 function open() {
-  const available = installedMaps()
-  if (!selectedMap) selectedMap = available.find((m) => m.id === 'tr')?.id || available[0]?.id || 'tr'
   win = new BrowserWindow({
     title: app.name,
     width: 1440,
@@ -38,7 +45,12 @@ function open() {
 }
 app.whenReady().then(() => {
   Menu.setApplicationMenu(
-    Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]),
+    Menu.buildFromTemplate([
+      { role: 'appMenu' },
+      { role: 'editMenu' },
+      { role: 'viewMenu' },
+      { role: 'windowMenu' },
+    ]),
   )
   ipcMain.on('open-mode', (event, mode, id) => {
     if (event.senderFrame !== win.webContents.mainFrame || !modes.includes(mode)) return
@@ -49,17 +61,20 @@ app.whenReady().then(() => {
     showMode(mode)
   })
   ipcMain.handle('export-scene', async (event, json) => {
+    if (event.senderFrame !== win.webContents.mainFrame || typeof json !== 'string' || json.length > 2e6)
+      throw Error('无效场景')
+    const url = new URL(event.senderFrame.url)
+    const vale = url.pathname.endsWith('/index.html')
+    const scene = JSON.parse(json)
     if (
-      event.senderFrame !== win.webContents.mainFrame ||
-      new URL(event.senderFrame.url).searchParams.get('mode') !== 'editor' ||
-      typeof json !== 'string' ||
-      json.length > 1500000 ||
-      JSON.parse(json)?.version !== 1
+      vale
+        ? scene?.format !== 'vale/1'
+        : url.searchParams.get('mode') !== 'editor' || scene?.version !== 1
     )
       throw Error('无效场景')
     const choice = await dialog.showSaveDialog(win, {
       title: '导出场景',
-      defaultPath: '工坊场景.json',
+      defaultPath: vale ? '星炬谷地图.json' : '工坊场景.json',
       filters: [{ name: '场景 JSON', extensions: ['json'] }],
     })
     if (choice.canceled || !choice.filePath) return false
@@ -76,7 +91,7 @@ app.whenReady().then(() => {
     const query = new URL(event.senderFrame.url).searchParams
     // The west-shore scenario and its saved edits have their own Turtle Rock coordinates.
     const scenario = scenarios.includes(query.get('mode'))
-    return loadWorld(scenario, scenario ? 'tr' : query.get('map'))
+    return require('./data.cjs').loadWorld(scenario, scenario ? 'tr' : query.get('map'))
   })
   open()
   app.on('activate', () => {

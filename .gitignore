@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-vale/
 .DS_Store
 *.w3x
 *.w3m

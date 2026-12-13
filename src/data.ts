@@ -105,7 +105,7 @@ declare global {
   interface Window {
     island: {
       exportScene: (data: string) => Promise<boolean>
-      openMode: (mode: 'map' | 'practice' | 'battle' | 'editor' | 'preview', mapId?: string) => void
+      openMode: (mode: 'vale' | 'map' | 'practice' | 'battle' | 'editor' | 'preview', mapId?: string) => void
       maps: () => Promise<MapEntry[]>
       load: () => Promise<World>
     }

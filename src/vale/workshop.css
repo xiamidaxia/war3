@@ -1,0 +1,760 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+#game,
+#signals,
+#hud {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#game {
+  touch-action: none;
+}
+#signals,
+#hud {
+  pointer-events: none;
+}
+:root {
+  color: #ede1be;
+  font:
+    14px/1.45 'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  --ink: #ede1be;
+  --edge: 20px;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-weight: 600;
+  transition:
+    background 0.14s,
+    transform 0.14s,
+    color 0.14s;
+}
+button:active:enabled {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid #c88826;
+}
+.line {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.paper,
+button.primary {
+  pointer-events: auto;
+  padding: 6px;
+}
+button.primary {
+  padding: 0 18px;
+  height: 50px;
+}
+nav,
+section,
+aside,
+.menu div,
+#settings,
+#settings span,
+#rotateBox,
+#inspection span {
+  display: flex;
+  align-items: center;
+}
+.top,
+aside,
+#studio,
+#inspection,
+#toast {
+  position: absolute;
+  gap: 10px;
+}
+.top {
+  top: var(--edge);
+  z-index: 5;
+}
+.left {
+  left: var(--edge);
+}
+.right {
+  right: var(--edge);
+}
+nav {
+  gap: 2px;
+}
+i {
+  display: block;
+  background: linear-gradient(transparent, #947a47, transparent);
+  width: 1px;
+  flex: 0 0 1px;
+  height: 21px;
+  margin: 0 4px;
+}
+hr {
+  border: none;
+  border-top: 1px solid #836a4177;
+  margin: 6px 4px;
+}
+#file {
+  font:
+    700 17px 'Songti SC',
+    serif;
+  letter-spacing: 0.08em;
+  padding-left: 0;
+  gap: 10px;
+}
+#title {
+  max-width: 17vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#file .line {
+  width: 15px;
+}
+#day .line {
+  width: 23px;
+  height: 23px;
+}
+.menu {
+  z-index: 2;
+  position: absolute;
+  top: 62px;
+  padding: 10px;
+  width: 226px;
+}
+.menu button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+.menu .line {
+  width: 18px;
+}
+#saved {
+  font-size: 12px;
+  color: #b2c2bd;
+  padding: 7px 10px;
+}
+#guide {
+  right: 82px;
+  width: 294px;
+  padding: 18px;
+  max-height: calc(100vh - 105px);
+  overflow: auto;
+}
+#guide p {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #b2c2bd;
+  line-height: 1.65;
+}
+#guide div {
+  padding: 4px;
+  font-size: 13px;
+}
+kbd {
+  margin-left: auto;
+  font: 500 12px system-ui;
+  color: #b2c2bd;
+}
+aside {
+  right: var(--edge);
+  bottom: var(--edge);
+  flex-direction: column;
+  gap: 1px;
+}
+aside hr {
+  width: 68%;
+  margin: 3px auto;
+}
+#zoom {
+  font: 600 12px system-ui;
+  letter-spacing: -0.03em;
+}
+#studio,
+#inspection,
+#toast {
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+}
+#studio,
+#inspection {
+  bottom: var(--edge);
+  gap: 14px;
+}
+#palette i {
+  height: 49px;
+  margin: 0 5px;
+}
+#palette button:hover span {
+  transform: translateY(-3px);
+}
+#settings span,
+#rotateBox,
+#inspection span {
+  display: flex;
+  align-items: center;
+}
+.top,
+aside,
+#studio,
+#inspection,
+#toast {
+  position: absolute;
+  gap: 10px;
+}
+.top {
+  top: var(--edge);
+  z-index: 5;
+}
+.left {
+  left: var(--edge);
+}
+.right {
+  right: var(--edge);
+}
+nav {
+  gap: 2px;
+}
+i {
+  display: block;
+  background: linear-gradient(transparent, #947a47, transparent);
+  width: 1px;
+  flex: 0 0 1px;
+  height: 21px;
+  margin: 0 4px;
+}
+hr {
+  border: none;
+  border-top: 1px solid #836a4177;
+  margin: 6px 4px;
+}
+#file {
+  font:
+    700 17px 'Songti SC',
+    serif;
+  letter-spacing: 0.08em;
+  padding-left: 0;
+  gap: 10px;
+}
+#title {
+  max-width: 17vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#file .line {
+  width: 15px;
+}
+#day .line {
+  width: 23px;
+  height: 23px;
+}
+.menu {
+  z-index: 2;
+  position: absolute;
+  top: 62px;
+  padding: 10px;
+  width: 226px;
+}
+.menu button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+.menu .line {
+  width: 18px;
+}
+#saved {
+  font-size: 12px;
+  color: #b2c2bd;
+  padding: 7px 10px;
+}
+#guide {
+  right: 82px;
+  width: 294px;
+  padding: 18px;
+  max-height: calc(100vh - 105px);
+  overflow: auto;
+}
+#guide p {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #b2c2bd;
+  line-height: 1.65;
+}
+#guide div {
+  padding: 4px;
+  font-size: 13px;
+}
+kbd {
+  margin-left: auto;
+  font: 500 12px system-ui;
+  color: #b2c2bd;
+}
+aside {
+  right: var(--edge);
+  bottom: var(--edge);
+  flex-direction: column;
+  gap: 1px;
+}
+aside hr {
+  width: 68%;
+  margin: 3px auto;
+}
+#zoom {
+  font: 600 12px system-ui;
+  letter-spacing: -0.03em;
+}
+#studio,
+#inspection,
+#toast {
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+}
+#studio,
+#inspection {
+  bottom: var(--edge);
+  gap: 14px;
+}
+#palette {
+  padding: 8px;
+  gap: 3px;
+  border-radius: 21px;
+  box-shadow:
+    0 3px 0 #bea67f,
+    0 4px 0 #53442f9c,
+    0 6px 24px #1b251058,
+    inset 0 0 0 1px #ecdeb6;
+}
+#palette i {
+  height: 49px;
+  margin: 0 5px;
+}
+#palette button {
+  position: relative;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 14px;
+  padding: 4px 4px 8px;
+  height: auto;
+  width: clamp(55px, 6.25vw, 84px);
+  font-size: 13px;
+  color: #3d4b36;
+}
+#palette button span {
+  display: block;
+  width: 95%;
+  aspect-ratio: 1;
+  transition: transform 0.16s;
+  filter: drop-shadow(0 2px 1px #53350b2b);
+}
+#palette button:hover span {
+  transform: translateY(-3px);
+}
+#palette button.active {
+  color: #fff9df;
+  box-shadow:
+    inset 0 0 0 2px #224e39,
+    inset 0 0 0 3px #ddbe75;
+}
+#settings {
+  gap: 4px;
+  border-radius: 30px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#settings span {
+  gap: 7px;
+  padding: 0 4px 0 8px;
+}
+#settings .line {
+  width: 17px;
+  height: 17px;
+}
+#settings button {
+  min-width: 28px;
+  height: 29px;
+  padding: 0 6px;
+}
+#settings input {
+  accent-color: #e5b764;
+  width: 106px;
+  height: 15px;
+  cursor: pointer;
+}
+#inspection nav {
+  padding: 8px;
+  gap: 7px;
+}
+#inspection span {
+  gap: 4px;
+}
+#checks b {
+  margin: 0 5px;
+  border-radius: 4px;
+  width: 12px;
+  height: 12px;
+  background: #d34c58;
+}
+#troops > .line {
+  margin: 0 10px;
+}
+#notice,
+#toast {
+  background: #0d181dea;
+  color: #ffe8ac;
+  border: 1px solid #8e7953;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 5px;
+  box-shadow: 0 3px 16px #131b1726;
+}
+#toast {
+  top: max(84px, 9%);
+  pointer-events: none;
+  z-index: 4;
+}
+#renameBox {
+  width: 335px;
+  padding: 24px;
+}
+#renameBox::backdrop {
+  background: #0f221b52;
+}
+#renameBox label {
+  font-weight: 700;
+  font-size: 16px;
+}
+#name {
+  width: 100%;
+  margin: 16px 0;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid #907c46;
+  background: #0b141b;
+  user-select: text;
+}
+#renameBox div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#renameBox button {
+  height: 36px;
+  border-radius: 10px;
+}
+#game {
+  cursor: crosshair;
+}
+#game.pan {
+  cursor: grabbing;
+}
+body.clean #hud,
+body.clean #signals {
+  display: none;
+}
+#game {
+  background: #121f24;
+}
+body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 47%, transparent 46%, #00152a19 73%, #000e1e66 107%);
+  pointer-events: none;
+}
+#hud,
+#signals {
+  z-index: 1;
+}
+.paper,
+button.primary,
+#palette {
+  --low: #0c1419;
+  --high: #253439;
+  color: var(--ink);
+  border-radius: 8px;
+  border: 1px solid #d0ac63;
+  background:
+    radial-gradient(120% 80% at 52% 0, #7e9a9219, transparent),
+    linear-gradient(180deg, var(--high), var(--low));
+  box-shadow:
+    inset 0 0 0 2px #0c151b,
+    inset 0 0 0 3px #ab88415c,
+    0 1px 0 1px #2f261b,
+    0 5px 16px #000a;
+}
+button:enabled:hover,
+button[aria-expanded='true'] {
+  background-color: #efc36525;
+  color: #ffdf9e;
+}
+button.primary,
+button.active,
+#back {
+  color: #ffdf93;
+  background: linear-gradient(#335351, #16373a);
+  box-shadow: inset 0 0 0 1px #c3a369;
+}
+button.primary {
+  box-shadow:
+    inset 0 0 0 2px #152324,
+    inset 0 0 0 3px #cfb6685c,
+    0 1px 0 1px #241809,
+    0 5px 16px #0007;
+}
+button.primary:enabled:hover,
+button.active:enabled:hover,
+#back:hover {
+  background: #365b58;
+}
+.line {
+  color: #ebc581;
+}
+.crest,
+.painting {
+  background: url('./atlas.png') no-repeat;
+  background-size: 400% 300%;
+}
+.crest {
+  display: block;
+  width: 37px;
+  height: 37px;
+  background-position: 100% 100%;
+  border: 1px solid #a68749;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #101922;
+}
+#palette {
+  gap: 2px;
+  padding: 9px 12px 6px;
+  border-radius: 9px;
+}
+#palette button {
+  position: relative;
+  flex-direction: column;
+  height: auto;
+  width: clamp(52px, 5.4vw, 75px);
+  gap: 6px;
+  padding: 2px 5px 4px;
+  letter-spacing: 0.08em;
+  border-radius: 4px;
+  color: #dacba6;
+  font:
+    600 13px 'Songti SC',
+    serif;
+}
+#palette button span {
+  display: block;
+  aspect-ratio: 1;
+  transition: transform 0.16s;
+  width: 100%;
+  border-radius: 3px;
+  border: 1px solid #998052;
+  box-shadow:
+    inset 0 0 8px 1px #030811ac,
+    0 0 0 2px #03070a;
+  filter: saturate(0.9);
+}
+#palette button.active {
+  background: linear-gradient(transparent, #b4782826);
+  box-shadow: none;
+  color: #ffe4a3;
+  text-shadow: 0 0 5px #ffb21d96;
+}
+#palette button.active span {
+  box-shadow:
+    inset 0 0 9px 1px #ceb77124,
+    0 0 0 1px #ffcd68,
+    0 0 12px 1px #b98832a1;
+  border-color: #fff8c7;
+  filter: brightness(1.16);
+}
+#palette button.active:before,
+#settings:after,
+#settings:before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background: linear-gradient(135deg, #fff7ac, #cc9636);
+  box-shadow:
+    0 0 0 1px #513b1b,
+    0 0 10px #ffbe4275;
+  transform: rotate(45deg);
+  height: 7px;
+  width: 7px;
+  top: -2px;
+}
+#settings {
+  font-weight: 600;
+  gap: 4px;
+  position: relative;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+#settings:before,
+#settings:after {
+  width: 6px;
+  height: 6px;
+  top: calc(50% - 3px);
+}
+#settings:before {
+  left: -4px;
+}
+#settings:after {
+  right: -4px;
+}
+#studio {
+  gap: 10px;
+}
+#zoom {
+  color: #d6c59f;
+}
+#jade {
+  color: #6beda9;
+}
+#ember {
+  color: #ff9288;
+}
+#casting {
+  font-size: 13px;
+}
+#casting button {
+  height: 30px;
+}
+@media (max-width: 1260px) {
+  :root {
+    --edge: 15px;
+  }
+  #palette button {
+    width: 6.15vw;
+  }
+  #palette i {
+    margin: 0 2px;
+  }
+}
+@media (max-width: 900px) {
+  :root {
+    --edge: 9px;
+  }
+  #title {
+    max-width: 14vw;
+  }
+  .top {
+    gap: 5px;
+  }
+  .top button {
+    padding: 0 6px;
+  }
+  #pass,
+  #preview {
+    font-size: 0;
+    gap: 0;
+  }
+  #palette {
+    gap: 2px;
+    padding: 5px;
+  }
+  #palette i {
+    display: none;
+  }
+  #palette button {
+    width: 7.6vw;
+    font-size: 12px;
+    min-width: 0;
+  }
+  aside {
+    bottom: 145px;
+  }
+}
+@media (max-width: 650px) {
+  #studio {
+    gap: 8px;
+  }
+  #palette {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #palette button {
+    width: 14.5vw;
+    padding: 2px;
+    height: auto;
+  }
+  #palette button span {
+    width: 42px;
+  }
+  #casting {
+    max-width: 95vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #casting button {
+    padding: 0 4px;
+  }
+  aside {
+    bottom: 215px;
+  }
+  #export,
+  #file .crest,
+  #help {
+    display: none;
+  }
+  #guide {
+    right: 0;
+  }
+  #title {
+    font-size: 14px;
+  }
+  #inspection nav {
+    flex-direction: column;
+  }
+  #inspection nav > i {
+    display: none;
+  }
+  #toast {
+    top: 14%;
+    font-size: 12px;
+  }
+}

@@ -2,7 +2,7 @@ import { _electron } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 
-const app = await _electron.launch({ args: ['.'] })
+const app = await _electron.launch({ args: ['.','--legacy'] })
 try {
   const page = await app.firstWindow()
   const errors = []

@@ -557,3 +557,6 @@ body.clean #world:not(:active) {
     padding: 0 8px;
   }
 }
+#valeReturn {position:fixed;right:16px;bottom:18px;z-index:5;padding:7px 14px;color:var(--gold);background-color:#101820}
+body:not(.viewer) #valeReturn,.clean #valeReturn {display:none}
+body:not(.viewer) #valeReturn:has(+ #loading) {display:block}

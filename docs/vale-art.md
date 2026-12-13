@@ -1,0 +1,10 @@
+# 星炬谷画笔图集
+
+使用内置 ImageGen 生成原创笔刷图集。实际图片在 [atlas.png](../src/vale/atlas.png)，按四列三行排列，最后一格为工坊徽章。渲染时通过 CSS 取对应区域。模型、地形、植被和水面由 Three.js 实时渲染。
+
+## 生成提示词
+
+A production game texture atlas of twelve SQUARE painted terrain abilities. Landscape 4:3 canvas divided exactly into FOUR columns and THREE rows, edge to edge. Absolutely NO outer padding or gutters. Each square is an independent beautiful icon whose detailed painted background extends to its very edges. No text, no rounded corners, no frames, no card borders, no numbers, no grids within the art. Classic PC fantasy strategy game artwork. Twelve vibrant mature dark high fantasy digital gouache miniatures, exquisite glowing rim illumination, rich cool dark blue-green shadows and sparkling highlights. Strong, instantly legible, single uncluttered focal motifs with bold 3D shapes each filling 75% of its square, center composition, recognizable at 55x55 pixels. Not photorealistic, no UI, no logos, no human figures.
+Row 1, from left to right: 1 sunlit green grass blades on a rich emerald grassy meadow with one tiny white daisy in foreground. 2 a beautiful rushing bright blue river between rocky banks. 3 a light orange dirt path curving through dark green grass. 4 a towering cluster of dark emerald pine trees with silvery sage tips.
+Row 2: 1 dramatic mountain peak with snow and cliff faces against blue sky. 2 a cluster of angular weathered gray boulders with moss. 3 a single cozy stone watch-house with dramatic pointed blue roofs and warm glowing windows. 4 a floating glowing magical cyan crystal rising from a ruined stone altar.
+Row 3: 1 an angled thick bristle brush with bronze ferrule sweeping away luminous dust across a dark background. 2 soft, smooth rolling green hills with a golden sunset. 3 three large stepping stones crossing a shallow turquoise creek with silver ripples. 4 a single ornate golden crest in the shape of a majestic stag head on a dark teal background. Strictly a seamless sheet of FOUR columns and THREE rows of tightly abutting square pictures that fill the atlas completely.

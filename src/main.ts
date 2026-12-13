@@ -66,6 +66,7 @@ type Selection = Building | Site | Unit
 type Action = { id: string; slot: number; key: string; run: () => void }
 
 async function main() {
+  el('valeReturn').onclick = () => window.island.openMode('vale')
   const query = new URLSearchParams(location.search)
   const currentMode = query.get('mode')
   const maps = await window.island.maps()
