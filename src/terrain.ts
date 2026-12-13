@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lawns } from './scenery/meadow'
 import { water } from './water'
 import type { Atmosphere } from './atmosphere'
 import type { Art } from './art'
@@ -113,7 +114,10 @@ export function terrain(scene: T.Object3D, art: Art, air: Atmosphere) {
       transparent: overlay,
       depthWrite: !overlay,
     })
-    air.apply(mat, 'land')
+    // Break up the masks of natural tiles, keeping laid paving and masonry straight.
+    const tile = w.terrain[i % tiles.length]
+    if (air.scenery?.grass && lawns.has(tile)) air.apply(mat, 'lawn', tile)
+    else air.apply(mat, air.scenery && /^[LV]dr[tro]$/.test(tile) ? 'soil' : 'land')
     const mesh = new T.Mesh(g, mat)
     mesh.receiveShadow = true
     mesh.renderOrder = i - 20

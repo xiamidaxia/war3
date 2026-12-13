@@ -10,6 +10,7 @@ export function water(scene: T.Object3D, art: Art, air: Atmosphere) {
   const frames = w.waterFrames.map((key) => art.texture(key))
   const pos: number[] = [],
     uv: number[] = [],
+    depths: number[] = [],
     colors: number[] = []
   const coast: number[] = [],
     coords: number[] = [],
@@ -67,6 +68,7 @@ export function water(scene: T.Object3D, art: Art, air: Atmosphere) {
       for (const n of [0, 1, 2, 2, 1, 3]) {
         const p = points[n],
           depth = -p.z * 128
+        if (air.scenery) depths.push(-p.z)
         pos.push(p.x, p.y, w.waterHeights[ids[n]])
         uv.push(p.x / 2, p.y / 2)
         const idx = depth <= 64 ? 0 : 2,
@@ -83,6 +85,7 @@ export function water(scene: T.Object3D, art: Art, air: Atmosphere) {
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  if (air.scenery) g.setAttribute('depthBelow', new T.Float32BufferAttribute(depths, 1))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 4))
   const mat = new T.MeshBasicMaterial({

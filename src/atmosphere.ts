@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Visibility, blur, type Sight } from './visibility'
+import { lighting, type Scenery, type Surface } from './scenery/lighting'
 import type { Art } from './art'
 import type { Point } from './data'
 
@@ -16,7 +17,10 @@ export class Atmosphere {
   private terrainNight: T.Vector3
   private unitNight: T.Vector3
   private zRange: T.Vector2
-  constructor(private art: Art) {
+  constructor(
+    private art: Art,
+    readonly scenery?: Scenery,
+  ) {
     const w = art.world,
       f = w.fog
     this.vision = new Visibility(w)
@@ -92,7 +96,8 @@ export class Atmosphere {
       lightObj.value.setScalar(1)
     }
     haze.value.copy(this.zRange).multiplyScalar(overview ? 100 : Math.max(1, distance / 17))
-    if (!this.vision.update(mode, this.observers ?? [this.anchor || focus], night ? 10.5 : 12)) return false
+    if (!this.vision.update(mode, this.observers ?? [this.anchor || focus], night ? 10.5 : 12))
+      return false
     const { width, height } = this.vision
     const bytes = blur(blur(this.vision.mask, width, 2), width, 1)
     this.sight.image.data!.set(bytes)
@@ -107,12 +112,15 @@ export class Atmosphere {
     c.putImageData(img, 0, 0)
     return true
   }
-  apply(material: T.Material, kind: 'land' | 'water' | 'object' | 'foam') {
+  apply(material: T.Material, kind: Surface, tile = '') {
     if (material.userData.atmosphere) return
     material.userData.atmosphere = true
-    material.customProgramCacheKey = () => kind
+    const detail = this.scenery
+    const object = kind === 'object' || kind === 'tree' || kind === 'bark'
+    material.customProgramCacheKey = () => kind + (detail ? '-viewer' : '')
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.params)
+      detail?.prepare(shader, kind, tile)
       shader.vertexShader =
         'uniform vec2 worldSize; varying vec2 mapCoord;\n' +
         shader.vertexShader.replace(
@@ -123,7 +131,9 @@ export class Atmosphere {
         #ifdef USE_INSTANCING
           mapPosition=instanceMatrix*mapPosition;
         #endif
-        mapCoord=(modelMatrix*mapPosition).xy/worldSize;
+        vec3 pointOnMap=(modelMatrix*mapPosition).xyz;
+        mapCoord=pointOnMap.xy/worldSize;
+        ${detail ? 'sceneryPosition=pointOnMap;' : ''}
       `,
         )
       shader.fragmentShader =
@@ -141,21 +151,20 @@ export class Atmosphere {
         #include <colorspace_fragment>
         float visibility=texture2D(visionField,mapCoord).r;
         vec3 c=gl_FragColor.rgb;
-        ${kind === 'land' ? 'c*=1.-shadowAlpha*texture2D(shadowField,mapCoord).r;' : ''}
-        ${
-          kind === 'object'
-            ? `
-          c*=lightObj;
-          vec3 dim=c*fogObject.rgb;
-        `
-            : `
-          c*=lightLand;
-          float dusk=1.-lightLand.r;
-          c+=dusk*vec3(.025,.075,.20);
-          ${kind === 'water' ? 'c+=vec3(.026,.06,.128)*smoothstep(.05,.4,gl_FragColor.a)*(1.-smoothstep(.62,.95,gl_FragColor.a));' : ''}
-          vec3 dim=mix(c,fogTerrain.rgb,fogTerrain.a);
-        `
+        ${detail ? lighting(kind) + ' else ' : ''}{
+          ${kind === 'land' || kind === 'soil' || kind === 'lawn' ? 'c*=1.-shadowAlpha*texture2D(shadowField,mapCoord).r;' : ''}
+          ${
+            object
+              ? 'c*=lightObj;'
+              : `
+            c*=lightLand;
+            float dusk=1.-lightLand.r;
+            c+=dusk*vec3(.025,.075,.20);
+            ${kind === 'water' ? 'c+=vec3(.026,.06,.128)*smoothstep(.05,.4,gl_FragColor.a)*(1.-smoothstep(.62,.95,gl_FragColor.a));' : ''}
+          `
+          }
         }
+        vec3 dim=${object ? 'c*fogObject.rgb' : 'mix(c,fogTerrain.rgb,fogTerrain.a)'};
         c=mix(dim,c,smoothstep(.5,1.,visibility));
         c=mix(maskColor.rgb,c,smoothstep(.0,.5,visibility));
         gl_FragColor.rgb=c*(1.-smoothstep(haze.x,haze.y,gl_FragCoord.z/gl_FragCoord.w));

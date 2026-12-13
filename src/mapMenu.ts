@@ -1,3 +1,4 @@
+import type { Scenery } from './scenery/lighting'
 import type { MapEntry } from './data'
 
 export function setupMapMenu(maps: MapEntry[], current: string) {
@@ -37,4 +38,29 @@ export function setupMapMenu(maps: MapEntry[], current: string) {
     const i = entries.indexOf(document.activeElement as HTMLButtonElement)
     entries[(i + (e.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length].focus()
   }
+}
+
+export function setupVisuals(detail: Scenery) {
+  const quality = document.createElement('button')
+  document.getElementById('fog')!.after(quality)
+  quality.id = 'quality'
+  quality.title = '切换增强与经典画面（V）'
+  quality.setAttribute('aria-label', '增强画面')
+  quality.setAttribute('aria-keyshortcuts', 'V')
+  const hint = document.createElement('p')
+  hint.textContent = '按 V 原地切换增强与经典画面。画面设置会在切图后保留。'
+  document.getElementById('mapHelp')!.append(hint)
+  detail.enabled = localStorage.getItem('map.visuals') !== 'classic'
+  const reflect = () => {
+    quality.textContent = detail.enabled ? '增强' : '经典'
+    quality.setAttribute('aria-pressed', String(detail.enabled))
+    quality.classList.toggle('on', detail.enabled)
+  }
+  reflect()
+  quality.onclick = () => {
+    detail.enabled = !detail.enabled
+    localStorage.setItem('map.visuals', detail.enabled ? 'enhanced' : 'classic')
+    reflect()
+  }
+  return quality
 }

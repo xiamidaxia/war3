@@ -1,10 +1,11 @@
 import './style.css'
 import { minimap } from './minimap'
-import { setupMapMenu } from './mapMenu'
+import { setupMapMenu, setupVisuals } from './mapMenu'
 import * as T from 'three'
 import { Actor } from './art'
 import { clamp, dist, names, type Point } from './data'
 import { Game, isHall, taskName, type Site, type Building, type Unit } from './game'
+import { Scenery } from './scenery/lighting'
 import { View } from './view'
 
 const el = (id: string) => document.getElementById(id)!
@@ -93,7 +94,8 @@ async function main() {
   document.body.className = practice ? 'practice' : 'viewer'
   const switchMode = () => window.island.openMode(practice ? 'map' : 'practice')
   el('build').onclick = el('atlasReturn').onclick = switchMode
-  const v = new View(game, world, practice),
+  const scenery = practice ? undefined : await Scenery.load(w)
+  const v = new View(game, world, practice, scenery),
     art = v.art
   const urls = new Map<string, string>()
   const image = (id: string) => {
@@ -220,6 +222,7 @@ async function main() {
   el('all').onclick = overview
   el('day').onclick = day
   el('fog').onclick = fog
+  const quality = v.air.scenery && setupVisuals(v.air.scenery)
   w.starts.forEach((point, i) => {
     const button = document.createElement('button')
     button.textContent = String(i + 1)
@@ -762,6 +765,7 @@ async function main() {
       if (e.code === 'KeyD') day()
       if (e.code === 'KeyF') fog()
       if (e.code === 'KeyM') overview()
+      if (e.code === 'KeyV') quality?.click()
       const start = w.starts[Number(e.key) - 1]
       if (start) jump(start)
       return
