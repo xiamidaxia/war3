@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { forest } from './scenery/forest'
+import { foliage } from './scenery/foliage'
+import type { Scenery } from './scenery/lighting'
 import { Atmosphere } from './atmosphere'
 import { Actor, Art } from './art'
 import { fireEffects } from './particles'
@@ -10,9 +13,13 @@ import { snap } from './path'
 type Target = Unit | Building | Site
 export class View {
   scene = new T.Scene()
+  private originalTrees = new T.Group()
+  private trees?: T.Group
+  private plants?: ReturnType<typeof foliage>
   private floor = new T.Group()
   renderer: T.WebGLRenderer
   camera = new T.PerspectiveCamera(39, 1, 0.2, 180)
+  private sky = new T.HemisphereLight(0xfffaff, 0xada8cd, 1.94)
   sun = new T.DirectionalLight(0xfff7dc, 1.95)
   art: Art
   air: Atmosphere
@@ -42,6 +49,7 @@ export class View {
     public game: Game,
     public canvas: HTMLCanvasElement,
     public practice: boolean,
+    scenery?: Scenery,
   ) {
     const { scene, sun, camera } = this,
       w = game.w
@@ -49,15 +57,14 @@ export class View {
     this.initialFocus =
       w.mapId === 'tr' ? { x: 37.15, y: 71.2 } : { x: (left + right) / 2, y: (bottom + top) / 2 }
     this.art = new Art(w)
-    this.air = new Atmosphere(this.art)
+    this.air = new Atmosphere(this.art, scenery)
     this.focus = { x: game.home.x + 1, y: game.home.y - 0.7 }
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
     camera.up.set(0, 0, 1)
     scene.background = new T.Color(0x090e14)
-    const sky = new T.HemisphereLight(0xfffaff, 0xada8cd, 1.94)
-    sky.position.set(0, 0, 10)
+    this.sky.position.set(0, 0, 10)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 0.5, far: 70 })
@@ -65,10 +72,11 @@ export class View {
     sun.shadow.normalBias = 0.014
     sun.shadow.bias = -0.0003
     sun.shadow.radius = 2
-    scene.add(sky, sun, sun.target)
+    scene.add(this.sky, sun, sun.target)
     this.fires = fireEffects(scene, this.art, this.air)
     scene.add(this.floor)
     this.sea = terrain(this.floor, this.art, this.air)
+    if (scenery) scene.add(this.originalTrees)
     const objects = [
       ...w.objects,
       ...w.units
@@ -104,7 +112,8 @@ export class View {
         mesh.frustumCulled = !creep
         mesh.castShadow = mesh.receiveShadow = true
         meshes.push(mesh)
-        scene.add(mesh)
+        if (scenery && w.specs[first.id].treeTexture) this.originalTrees.add(mesh)
+        else scene.add(mesh)
       }
       list.forEach((o, i) => {
         const transform = new T.Matrix4()
@@ -196,7 +205,7 @@ export class View {
     camera.lookAt(target)
     camera.updateMatrixWorld()
     sun.target.position.copy(target)
-    sun.position.copy(target).add(new T.Vector3(-15, 7, 22))
+    if (!this.air.scenery) sun.position.set(-15, 7, 22).add(target)
   }
   home() {
     this.focus = { x: this.game.home.x + 1, y: this.game.home.y - 0.7 }
@@ -341,6 +350,28 @@ export class View {
     if (stamp !== this.shadowKey) {
       this.air.shadows(this.removed, this.practice ? game.buildings : [])
       this.shadowKey = stamp
+    }
+    const detail = this.air.scenery
+    if (detail) {
+      detail.update(time, this.air.night, this.overview, this.distance)
+      detail.illuminate(this.sun, this.sky, this.air.night)
+      if (detail.enabled && !this.trees && detail.branches) {
+        this.trees = forest(game.w, this.air, detail.branches)
+        scene.add(this.trees)
+      }
+      if (this.trees) {
+        this.originalTrees.visible = !detail.enabled
+        this.trees.visible = detail.enabled
+      }
+      const showPlants = detail.enabled && detail.uniforms.nearDetail.value > 0
+      if (showPlants && !this.plants) {
+        this.plants = foliage(game.w, this.air)
+        scene.add(this.plants.group)
+      }
+      if (this.plants) {
+        this.plants.group.visible = showPlants
+        this.plants.glow.visible = this.air.night
+      }
     }
     this.sea(time)
     if (this.air.update(this.focus, this.overview, this.practice, this.distance)) {
